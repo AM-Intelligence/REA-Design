@@ -58,4 +58,4 @@ authorized, its goal, and findings tagged by evidence level. See
 
 | Project | Target | Status |
 |---|---|---|
-| (none yet) | | |
+| [ui-design](projects/ui-design/) | Front-end UIs (websites + screenshots): design extraction | scoping |
