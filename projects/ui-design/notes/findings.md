@@ -70,3 +70,20 @@ Deliverables: `design/solidworks/{tokens.json, DESIGN.md, schematic.html}`. The 
 ### F-204 Caveats
 - [UNK] The Instant3D icon is hidden by a screen-recorder overlay. The UI scale is unknown (≈1.35× if the default 9pt font is in use). Colours are approximate because the frame is video-compressed.
 - Corrected during verification: the heads-up toolbar order (there is no "Dynamic annotation" button), tab padding (9–19px, not constant), the search border and placeholder colours, and the boss/cut "rule", downgraded to a tendency.
+
+## flow3d: FLOW-3D parameter pane and sidebar
+
+Deliverables: `design/flow3d/{tokens.json, DESIGN.md, schematic.html}`. Closed source, but the captures are lossless at 100% scale, so colours are exact. Icon art stays as local crops.
+
+### F-301 The chrome is Qt's native Windows 10 style plus three FLOW-3D additions
+- [MEAS] Face `#f0f0f0`, tab page `#f9f9f9`, tabs `#f3f3f3`, edges `#e5e5e5`. Line edits have the Windows 10 dark bottom edge `#838383`. FLOW-3D adds the dock title (`#006dc3` with `#0078d7`/`#005ca5` lines), the light-blue `#add8e6` sidebar edges and rules, and the icon set.
+
+### F-302 Sidebar: 52px, 32px icons at a 38px pitch, four groups
+- [MEAS] Group rules are double `#add8e6` lines at y 373/435/789 (Fluids capture). [INF] Group 1 is the nine setup pages, in the bottom-tab order. [UNK] The group-3 tool names are unknown.
+
+### F-303 The pane is built from label/field/unit rows and containers
+- [MEAS] Row pitch 26px (Initial Conditions) and 27–29px (Fluids page). Disabled fields lose the dark bottom edge. Summary bars hold the only bold text.
+
+### F-304 The font is Tahoma 8pt, not Segoe UI (corrected)
+- [DER] Width fit, glyph-shape correlation and the 13px wrapped-label pitch all point to Tahoma 8pt, Qt 5's "MS Shell Dlg 2" default. The rebuild places text within ±2px. Evidence: `evidence/flow3d/font-identification.md`.
+- [MEAS] The Fluids rebuild matches 96.6% of reference pixels exactly. The sidebar and empty page are 99%+ identical.

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLOW-3D Parameter Pane</title>
+<style>
+@font-face{font-family:"F3 UI";src:local("Tahoma"),url("file:///mnt/c/Windows/Fonts/tahoma.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"F3 UI";src:local("Tahoma Bold"),local("Tahoma-Bold"),url("file:///mnt/c/Windows/Fonts/tahomabd.ttf") format("truetype");font-weight:700}
+:root{
+  --page:#f4f4f2; --card:#fff; --ink:#1c1c1c; --ink-2:#555; --ink-3:#7d7d7d; --rule:#dcdcd8; --rule-2:#c8c8c3; --accent:#006dc3;
+  /* extracted (tokens.json) */
+  --f-face:#f0f0f0; --f-page:#f9f9f9; --f-tab:#f3f3f3; --f-edge:#e5e5e5; --f-side:#f9f9f9; --f-side-edge:#add8e6;
+  --f-title:#006dc3; --f-title-hi:#0078d7; --f-title-lo:#005ca5; --f-title-glyph:#353637;
+  --f-edit-top:#ececec; --f-edit-side:#e6e6e6; --f-edit-bot:#838383; --f-edit-ring:#fefefe;
+  --f-combo:#fdfdfd; --f-combo-edge:#d2d2d2; --f-combo-bot:#bcbcbc; --f-chev:#6e6e6e;
+  --f-btn-edge:#d0d0d0; --f-btn-bot:#bababa; --f-check:#626262; --f-group:#dcdcdc; --f-list:#828790; --f-sel:#d9d9d9;
+  --f-etch-d:#a0a0a0; --f-etch-l:#ffffff; --f-spin-edge:#acacac; --f-spin:#efefef; --f-scroll:#858585; --f-arrow-bg:#e5f3ff; --f-arrow-edge:#cce8ff;
+  --f-font:"F3 UI",Tahoma,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#151514;--card:#1e1e1d;--ink:#ececE8;--ink-2:#b5b5ae;--ink-3:#8b8b85;--rule:#33332f;--rule-2:#45453f;--accent:#5aa9ff}}
+:root[data-theme="dark"]{--page:#151514;--card:#1e1e1d;--ink:#ececE8;--ink-2:#b5b5ae;--ink-3:#8b8b85;--rule:#33332f;--rule-2:#45453f;--accent:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:40px 16px 100px}
+@media (min-width:700px){.wrap{padding:56px 32px 120px}}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:650;max-width:26ch}
+.lede{color:var(--ink-2);max-width:82ch;margin:14px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font:12px var(--mono);color:var(--ink-3)}
+.legend b{color:var(--ink)}
+section{margin-top:64px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--rule-2);padding-top:18px;margin-bottom:18px}
+.sh h2{margin:0;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.015em;font-weight:620}
+.sh .n{font:12px var(--mono);color:var(--ink-3)}
+.note{color:var(--ink-2);max-width:84ch;margin:0 0 16px;font-size:14px}
+.note b{color:var(--ink)}
+.cap{font:12px/1.5 var(--mono);color:var(--ink-3);margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:4px;overflow:hidden}
+.seg button{font:500 13px system-ui,sans-serif;background:transparent;color:var(--ink-2);border:0;padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.ctl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.ctl output{font:12px var(--mono);min-width:36px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:980px){.two{grid-template-columns:minmax(0,1fr)}}
+.spec-list{margin:0;padding:0;list-style:none;font-size:13.5px}
+.spec-list li{border-top:1px solid var(--rule);padding:9px 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}
+.spec-list li b{font-weight:600}
+.spec-list li span{color:var(--ink-2);font-family:var(--mono);font-size:12px}
+
+/* ---------- FLOW-3D widgets (light specimen, 12px Segoe UI) ---------- */
+.f3{font:10.667px/13px var(--f-font);color:#000;color-scheme:light;-webkit-font-smoothing:auto}
+.f3 .abs, .stage .abs{position:absolute}
+.le{position:absolute;background:#fff;border:1px solid;border-color:var(--f-edit-top) var(--f-edit-side) var(--f-edit-bot) var(--f-edit-top);box-shadow:inset 0 0 0 1px var(--f-edit-ring);padding:3px 0 0 2px;white-space:nowrap;overflow:hidden}
+.le.dis{background:var(--f-face);border-color:var(--f-edit-top);box-shadow:inset 0 0 0 1px #fbfbfb}
+.cb{position:absolute;background:var(--f-combo);border:1px solid var(--f-combo-edge);border-bottom-color:var(--f-combo-bot);padding:3px 0 0 3px;white-space:nowrap}
+.cb::after{content:"";position:absolute;right:8px;top:6px;width:5px;height:5px;border:solid var(--f-chev);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.btn{position:absolute;background:var(--f-combo);border:1px solid var(--f-btn-edge);border-bottom-color:var(--f-btn-bot);border-radius:3px;text-align:center;padding-top:3px}
+.chk{position:absolute;width:13px;height:13px;border:1px solid var(--f-check);border-radius:2px;background:#fff}
+.tabbar .tab{position:absolute;background:var(--f-tab);border:1px solid var(--f-edge);border-bottom:0;text-align:center;white-space:nowrap;overflow:hidden}
+.tabbar .tab.sel{background:var(--f-page);z-index:2}
+.dock-title{position:absolute;background:var(--f-title);border-top:1px solid var(--f-title-hi);box-shadow:inset 0 1px 0 var(--f-title-lo),inset 0 -1px 0 var(--f-title-lo);border-bottom:2px solid var(--f-title-hi);color:#fff}
+.hline{position:absolute;height:2px;border-top:1px solid var(--f-etch-d);border-bottom:1px solid var(--f-etch-l)}
+.ic{position:absolute;background-repeat:no-repeat}
+.grp{position:absolute;border:1px solid var(--f-group)}
+.grp>.t{position:absolute;left:8px;top:-9px;background:var(--f-face);padding:0 2px}
+
+/* stage */
+.stage-wrap{position:relative;overflow:hidden;border:1px solid var(--rule-2);background:#fff;width:fit-content;max-width:100%}
+.stage{position:relative;transform-origin:0 0;overflow:hidden}
+.stage .ref{position:absolute;inset:0;opacity:0;pointer-events:none;background-repeat:no-repeat}
+.stage[data-view="reference"] .ref{opacity:1}
+.stage[data-view="overlay"] .ref{opacity:var(--ref-op,.5)}
+.stage[data-view="difference"] .ref{opacity:1;mix-blend-mode:difference}
+.hot{position:absolute;outline:1px dashed transparent;cursor:help;z-index:5}
+.annot .hot{outline-color:#e03131aa;background:#e031310a}
+.annot .hot.zone{outline:2px solid #2b6cb0aa;background:transparent}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#1c1c1c;color:#fff;font:12px/1.45 var(--mono);padding:6px 9px;border-radius:4px;max-width:360px;opacity:0;white-space:pre-line}
+.tip.on{opacity:1}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.gi{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px}
+.gi h3{margin:0 0 2px;font-size:14px}
+.gi .d{font:11.5px/1.5 var(--mono);color:var(--ink-3);margin-bottom:10px}
+.gi .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gi .pair>div{position:relative;height:var(--h);background:var(--f-face);border:1px solid var(--rule);overflow:hidden}
+.gi .pair .lab{position:absolute;right:4px;bottom:2px;font:10px var(--mono);color:#888;z-index:3}
+.gi .zoom{position:absolute;left:0;top:0;transform:scale(2);transform-origin:0 0}
+.gi .refc{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}
+
+/* palette */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{width:122px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
+.chip i{display:block;height:40px}
+.chip span{display:block;font:11px/1.4 var(--mono);padding:5px 7px;color:var(--ink-2)}
+.bars{display:grid;gap:7px;max-width:640px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:14px;border-radius:3px;overflow:hidden;background:var(--rule)}
+.bar .t i{display:block;height:100%}
+.bar .v{font:12px var(--mono);color:var(--ink-3);text-align:right}
+.sidegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sidegrid figure{margin:0;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.sidegrid .cr{width:64px;height:64px;flex:none;background-repeat:no-repeat;image-rendering:pixelated;background-color:#f9f9f9;border-radius:3px}
+.sidegrid figcaption{font-size:12.5px;line-height:1.35}
+.sidegrid figcaption small{display:block;font:11px var(--mono);color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">ui-design / flow3d / parameter pane + sidebar</p>
+  <h1>FLOW-3D: parameter pane and sidebar</h1>
+  <p class="lede">The Model Setup workspace: a 52 px icon sidebar on the left, a docked parameter pane (Fluids, Mesh, Initial Conditions) and its form widgets. The source is closed, but these are lossless 100%-scale captures, so colours are exact pixel values. Every value is <b>measured</b> (MEAS) or <b>derived</b> (DER). Icons are crops of your captures, loaded from this workspace’s <code>target/</code> folder. Widgets and text are rebuilt in CSS with <b>Tahoma 8 pt</b>, identified by width and glyph-shape matching (see DESIGN.md).</p>
+  <div class="legend"><span><b>MEAS</b> measured</span><span><b>DER</b> derived</span><span><b>INF</b> interpretation</span><span><b>UNK</b> unknown</span><span>Icon art © Flow Science: study crops only</span></div>
+
+  <!-- 01 -->
+  <section id="rebuild">
+    <div class="sh"><h2>Fluids pane + sidebar: rebuild vs reference</h2><span class="n">01</span></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="View"><button data-view="rebuild" aria-pressed="true">Rebuild</button><button data-view="reference" aria-pressed="false">Reference</button><button data-view="overlay" aria-pressed="false">Overlay</button><button data-view="difference" aria-pressed="false">Difference</button></div>
+      <label class="ctl">Opacity <input id="op" type="range" min="0" max="1" step=".05" value=".5"><output id="opv">0.50</output></label>
+      <label class="ctl">Zoom <input id="zm" type="range" min="1" max="2" step=".25" value="1"><output id="zmv">1×</output></label>
+    </div>
+    <div class="two">
+      <div class="stage-wrap" id="fw"><div class="stage f3" id="fluids" data-view="rebuild" style="width:515px;height:922px"><div class="ref" style="background-image:url('../../target/flow3d/ref-fluids.png')"></div></div></div>
+      <div>
+        <p class="note">The pane is a vertical stack of <b>label / field / unit</b> rows. Labels sit in a left column (x 62, or x 102 inside the tab page), fields start at a shared x, and units follow the field after a ~6 px gap. Properties that belong together sit in a <b>tab widget</b> (Density, Viscosity, Thermal…). The tab page is a lighter #f9f9f9 sheet on the #f0f0f0 dock.</p>
+        <ul class="spec-list">
+          <li><b>App tabs</b><span>19 px · #f3f3f3 / selected #f9f9f9 · ~150 px wide · #e5e5e5 dividers</span></li>
+          <li><b>Sidebar</b><span>52 px · #f9f9f9 · right edge 1 px #add8e6 · 32 px icons at 38 px pitch · groups split by double #add8e6 rules</span></li>
+          <li><b>Dock title</b><span>22 px · #006dc3 with #0078d7 / #005ca5 edge lines · white 12 px title at x 60 · float + close glyphs #353637</span></li>
+          <li><b>Line edit</b><span>20 px · white · borders top/left #ececec, right #e6e6e6, bottom #838383 · inner ring #fefefe</span></li>
+          <li><b>Combo</b><span>21 px · #fdfdfd · #d2d2d2, bottom #bcbcbc · thin #6e6e6e chevron</span></li>
+          <li><b>Button</b><span>21 px · #fdfdfd · #d0d0d0, bottom #bababa</span></li>
+          <li><b>Tab widget</b><span>tabs 19 px #f3f3f3, selected 21 px #f9f9f9 (label 1 px higher) · page #f9f9f9 framed #e5e5e5 · overflow arrow on #e5f3ff / #cce8ff</span></li>
+          <li><b>Rows</b><span>page rows at 27–29 px; Initial Conditions rows at 26 px · two-line labels at a tight 13 px pitch</span></li>
+          <li><b>Separator</b><span>etched HLine: 1 px #a0a0a0 over 1 px #ffffff</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="panes">
+    <div class="sh"><h2>Mesh and Initial Conditions: zone maps</h2><span class="n">02</span></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Pane"><button data-pane="mesh" aria-pressed="true">Mesh</button><button data-pane="initial" aria-pressed="false">Initial Conditions</button></div>
+      <label class="ctl"><input type="checkbox" id="annot2" checked> Show zones</label>
+    </div>
+    <div class="two">
+      <div class="stage-wrap"><div class="stage annot" id="zmap" style="width:512px;height:974px;background:url('../../target/flow3d/ref-mesh.png') no-repeat"></div></div>
+      <div><p class="note" id="zdesc"></p><ul class="spec-list" id="zlist"></ul></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="widgets">
+    <div class="sh"><h2>Widget gallery: CSS rebuild vs crop (2×)</h2><span class="n">03</span></div>
+    <p class="note">Each widget is rebuilt in CSS from the measured colours, shown at 2× next to the same widget cropped from your capture. These are the building blocks for re-skinning or reproducing the pane.</p>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="sidebar">
+    <div class="sh"><h2>Sidebar: icon set and grouping</h2><span class="n">04</span></div>
+    <p class="note">Four groups split by double light-blue rules. <b>Group 1</b> holds the nine setup pages, in the same order as the bottom tab bar (Gl · Ph · Fl · Ge · Mesh · Bo · Ini · Ou · Nu). <b>Group 2</b> is the “F + eye + !” icon with a ⌄⌄ expander. <b>Group 3</b> holds nine more model-setup tools. <b>Group 4</b> is a single icon with a ▾ menu. I’m not certain of the group 3 names, so they are described, not named.</p>
+    <div class="sidegrid" id="sideg"></div>
+    <h3 style="font-size:15px;margin:26px 0 10px">Icon palette (opaque pixels of all 20 sidebar icons)</h3>
+    <div class="bars" id="sbars"></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="palette">
+    <div class="sh"><h2>Palette</h2><span class="n">05</span></div>
+    <div class="chips" id="chips"></div>
+    <p class="cap">All chrome values are exact pixel colours from lossless captures. Text is black #000000 with ClearType subpixel fringes, so the coloured edges on glyphs are rendering, not design.</p>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+"use strict";
+const REF = { fluids: "../../target/flow3d/ref-fluids.png", mesh: "../../target/flow3d/ref-mesh.png", initial: "../../target/flow3d/ref-initial.png" };
+const ASC = 10.672, LH = 13, NAT = 12.875; // Tahoma 8pt (10.667px): hhea ascent, CSS line box, natural line height
+const q = new URLSearchParams(location.search);
+
+/* ---------- 01 Fluids rebuild ---------- */
+const st = document.getElementById("fluids"), ref = st.querySelector(".ref");
+const el = (cls, css, html = "", parent = st) => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); d.innerHTML = html; parent.insertBefore(d, parent === st ? ref : null); return d; };
+const px = v => v + "px";
+const box = (x0, y0, x1, y1) => ({ left: px(x0), top: px(y0), width: px(x1 - x0 + 1), height: px(y1 - y0 + 1) });
+const text = (x, base, t, extra = {}) => el("abs", { left: px(x - 1), top: px(base - ASC - (LH - NAT) / 2), whiteSpace: "nowrap", ...extra }, t);
+const crop = (file, x, y, w, h, dx = x, dy = y) => el("ic", { ...box(dx, dy, dx + w - 1, dy + h - 1), backgroundImage: `url('${file}')`, backgroundPosition: `${-x}px ${-y}px` });
+// app tab strip
+el("abs", { ...box(0, 0, 514, 18), background: "var(--f-tab)", borderTop: "1px solid var(--f-edge)", borderBottom: "1px solid var(--f-edge)" });
+[[-3, 143, "Simulation Manager"], [145, 296, "Model Setup", 1], [298, 444, "Analyze"], [446, 600, "Display"]].forEach(([a, b, t, s]) => {
+  if (s) el("abs", { ...box(a, 1, b, 18), background: "var(--f-page)" });
+  if (a > 0) el("abs", { ...box(a - 1, 1, a - 1, 17), background: "var(--f-edge)" });
+  el("abs", { left: px((a + b) / 2), top: px(13 - ASC), transform: "translateX(-50%)", whiteSpace: "nowrap" }, t);
+});
+// sidebar
+el("abs", { ...box(0, 19, 51, 921), background: "var(--f-side)" });
+el("abs", { ...box(52, 19, 52, 921), background: "var(--f-side-edge)" });
+el("abs", { ...box(0, 20, 51, 20), background: "var(--f-side-edge)" });
+el("abs", { ...box(2, 24, 50, 25), background: "radial-gradient(circle,#bebebe 0 .8px,transparent 1px) 0 0/3px 2px" }); // dotted grip
+[[373, 374], [435, 436], [789, 790]].forEach(([a, b]) => el("abs", { ...box(0, a, 52, b), background: "var(--f-side-edge)" }));
+const SIDE = [[9, 33], [9, 71], [9, 109], [9, 147], [9, 185], [9, 223], [9, 261], [9, 299], [9, 337], [9, 391], [9, 449], [9, 487], [9, 525], [9, 563], [9, 601], [9, 639], [9, 677], [9, 715], [9, 753], [3, 803]];
+SIDE.forEach(([x, y]) => crop(REF.fluids, x - 1, y - 1, 34, 34));
+crop(REF.fluids, 18, 424, 16, 11); crop(REF.fluids, 38, 813, 12, 10);
+// dock
+el("abs", { ...box(53, 20, 511, 921), background: "var(--f-face)" });
+el("dock-title", { ...box(53, 20, 511, 41), height: "22px" });
+text(60, 36, "Fluids", { color: "#fff" });
+crop(REF.fluids, 472, 24, 34, 14);
+["#d6ecf3", "#e7f3f8", "#f7fbfd"].forEach((c, i) => el("abs", { ...box(512 + i, 20, 512 + i, 921), background: c }));
+// form
+text(62, 66, "Properties for");
+el("cb", { ...box(134, 51, 477, 71) }, "Fluid 1");
+el("hline", { left: "62px", top: "77px", width: "441px" });
+text(62, 107, "Material name");
+el("le", { ...box(135, 92, 473, 111) }, "Nickel Alloy Inconel 718 Mills data");
+crop(REF.fluids, 484, 93, 14, 18);
+text(62, 130, "Reference"); text(62, 143, "temperature");
+el("le", { ...box(135, 122, 356, 141) }, "1608.15"); text(363, 137, "K");
+// tab widget
+el("abs", { ...box(62, 171, 500, 781), background: "var(--f-page)", border: "1px solid var(--f-edge)" });
+const tb = el("tabbar abs", { left: 0, top: 0 });
+[[62, 123, "Density", 1], [124, 186, "Viscosity"], [187, 248, "Thermal"], [249, 331, "Solidification"], [332, 397, "Electrical"], [398, 500, "Elasto-Viscoplastic"]].forEach(([a, b, t, s]) => {
+  const d = el("tab", { ...box(a, s ? 151 : 153, b, 171), borderBottom: s ? "0" : "1px solid var(--f-edge)" }, "", tb);
+  d.classList.toggle("sel", !!s); d.style.height = px(s ? 21 : 19);
+  const lab = document.createElement("span"); lab.textContent = t; Object.assign(lab.style, { position: "absolute", left: px((a + b) / 2 - a - 1), top: px((s ? 166 : 167) - ASC - (s ? 151 : 153)), transform: "translateX(-50%)", whiteSpace: "nowrap" }); d.append(lab);
+});
+el("abs", { ...box(483, 151, 502, 170), background: "var(--f-arrow-bg)", border: "1px solid var(--f-arrow-edge)", zIndex: 3 }, '<svg width="18" height="18" viewBox="0 0 18 18" style="position:absolute;left:0;top:0"><path d="M7 4 L12 9 L7 14 Z" fill="#000"/></svg>');
+// rows
+text(102, 198, "Density"); el("chk", box(248, 187, 260, 199));
+el("btn", { ...box(266, 183, 338, 203) }, "Tabular");
+el("le", { ...box(340, 183, 404, 202) }, "7400"); text(411, 198, "kg/m^3");
+crop(REF.fluids, 75, 213, 18, 19);
+text(102, 227, "Volumetric thermal expansion"); el("le", { ...box(248, 212, 404, 231) }, "0"); text(413, 227, "1/K");
+text(102, 254, "Compressibility"); el("le", { ...box(248, 239, 404, 258) }); text(413, 254, "1/Pa");
+
+// view controls
+const fw = document.getElementById("fw");
+const zoom = s => { st.style.transform = `scale(${s})`; fw.style.width = 515 * s + 2 + "px"; fw.style.height = 922 * s + 2 + "px"; };
+zoom(1);
+document.querySelectorAll("#rebuild .seg button").forEach(b => b.onclick = () => { st.dataset.view = b.dataset.view; document.querySelectorAll("#rebuild .seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+document.getElementById("op").oninput = e => { st.style.setProperty("--ref-op", e.target.value); document.getElementById("opv").value = (+e.target.value).toFixed(2); };
+document.getElementById("zm").oninput = e => { zoom(+e.target.value); document.getElementById("zmv").value = e.target.value + "×"; };
+if (q.get("view")) st.dataset.view = q.get("view");
+if (q.has("calib")) { Object.assign(fw.style, { position: "fixed", left: 0, top: 0, zIndex: 99, border: 0 }); }
+if (q.has("track")) st.style.letterSpacing = q.get("track") + "px";
+if (q.has("noicons")) st.querySelectorAll(".ic").forEach(e => e.style.visibility = "hidden");
+
+/* ---------- 02 zone maps ---------- */
+const ZONES = {
+  mesh: { w: 512, h: 974, desc: "Mesh pane: a list of meshing modes, then a toolbar plus table of mesh blocks, a summary bar, then a second toolbar plus X/Y/Z tab widget holding the mesh-plane table. A spin box and a final summary bar sit at the bottom, with the abbreviated page tab bar below.", z: [
+    [62, 52, 440, 20, "zone", "Header row", "‘Select meshing mode’ label + ‘Coordinate system’ combo, right-aligned"],
+    [62, 79, 439, 72, "zone", "List widget", "frame #828790 · selected row #d9d9d9 · white body"],
+    [61, 150, 339, 33, "zone", "Action toolbar", "~24 px icons: add (green +), delete (red ✕), edit (pencil), copy (blue), info (black i in box) · ~36 px pitch"],
+    [62, 193, 439, 231, "zone", "Mesh-block table", "frame #828790 · header 38 px white, #e5e5e5 cell lines · in-cell checkbox, eye, cube, colour swatch with orange ▾, combo"],
+    [62, 428, 440, 22, "", "Option row", "‘Mesh cells’ combo + ‘Size of cells’ line edit + unit"],
+    [61, 455, 440, 31, "zone", "Summary bar", "etched frame (#a0a0a0 + #ffffff lines) · info icon · bold label · read-only value field with bold centred number"],
+    [62, 494, 114, 28, "zone", "Plane toolbar", "add with ▾ (split), delete and cube disabled (gray)"],
+    [62, 529, 228, 21, "", "Direction tabs", "X / Y / Z-Direction, same tab style as the Fluids tab widget"],
+    [73, 587, 415, 268, "zone", "Mesh-plane table", "header 38 px · position cells carry an inline spin (▲▼) · rows ~23 px"],
+    [206, 875, 63, 18, "", "Spin box", "line edit + 14 px button column (#efefef, #acacac border, tiny ▲▼)"],
+    [61, 900, 440, 31, "zone", "Summary bar (all blocks)", "same component as above"],
+    [52, 940, 460, 25, "zone", "Page tab bar", "abbreviated labels (Gl… Ph… Fl… Ge… Mesh Bo… Ini… Ou… Nu…) · selected #f9f9f9 · overflow arrows on #e5f3ff/#cce8ff"],
+  ] },
+  initial: { w: 500, h: 925, desc: "Initial Conditions pane: a tab widget (Global / Regions / Pointers) whose page stacks group boxes (Global, Fluid, Scalar concentration). Disabled rows keep their label but the field turns panel gray and loses its dark bottom edge. A thin scrollbar runs on the right.", z: [
+    [62, 52, 176, 21, "", "Page tabs", "Global (selected) / Regions / Pointers"],
+    [74, 88, 409, 46, "zone", "Group box: Global", "1 px #dcdcdc frame (x 74–482, y 88–133) broken by the title · combo + line edit + unit on one row"],
+    [74, 147, 409, 762, "zone", "Group box: Fluid", "frame from y 147, continues past the visible area · labels at x 83 · fields at x 270 (81 px) · rows at 26 px pitch · units ~6 px after field"],
+    [270, 192, 81, 19, "", "Disabled field", "bg #f0f0f0 · all borders #ececec · inner #fbfbfb · no dark bottom edge"],
+    [405, 193, 92, 20, "", "Inline view tools", "eye, cube, ▾ and colour swatch, disabled here"],
+    [84, 640, 398, 268, "zone", "Group box: Scalar concentration", "nested group (top y 640, left x 84, 10 px inside Fluid) · scalar rows at 26 px pitch · fields at x 218 (191 px)"],
+    [483, 280, 12, 640, "", "Scrollbar", "thin #858585 thumb on a light track"],
+  ] },
+};
+const zmap = document.getElementById("zmap"), tip = document.getElementById("tip");
+function showPane(k) {
+  const Z = ZONES[k]; zmap.style.width = Z.w + "px"; zmap.style.height = Z.h + "px"; zmap.style.background = `url('${REF[k]}') no-repeat`;
+  zmap.innerHTML = Z.z.map(([x, y, w, h, c, n, d]) => `<div class="hot ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-tip="${n}\n${d}\nbox x${x} y${y} · ${w}×${h}"></div>`).join("");
+  document.getElementById("zdesc").textContent = Z.desc;
+  document.getElementById("zlist").innerHTML = Z.z.map(([x, y, w, h, c, n, d]) => `<li><b>${n}</b><span>${d}</span></li>`).join("");
+}
+document.querySelectorAll("#panes .seg button").forEach(b => b.onclick = () => { showPane(b.dataset.pane); document.querySelectorAll("#panes .seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+document.getElementById("annot2").onchange = e => zmap.classList.toggle("annot", e.target.checked);
+showPane("mesh");
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest?.(".hot"); if (!t || !t.closest(".annot")) { tip.classList.remove("on"); return; }
+  tip.textContent = t.dataset.tip; tip.style.left = Math.min(innerWidth - 370, e.clientX + 14) + "px"; tip.style.top = e.clientY + 16 + "px"; tip.classList.add("on");
+});
+
+/* ---------- 03 gallery ---------- */
+const G = [
+  ["Line edit", "20 px · white · #ececec / #e6e6e6 / bottom #838383", 26, `<div class="le" style="left:4px;top:3px;width:150px;height:20px">0.00015</div>`, ["initial", 268, 243, 160, 26]],
+  ["Line edit, disabled", "panel gray · all #ececec · no dark bottom", 26, `<div class="le dis" style="left:4px;top:3px;width:90px;height:20px"></div>`, ["initial", 266, 192, 160, 26]],
+  ["Combo box", "21 px · #fdfdfd · #d2d2d2 / bottom #bcbcbc · thin chevron", 27, `<div class="cb" style="left:4px;top:3px;width:150px;height:21px">Uniform pressure</div>`, ["initial", 82, 102, 160, 27]],
+  ["Push button + checkbox", "button 21 px · #d0d0d0 / bottom #bababa · checkbox 13 px #626262", 27, `<div class="chk" style="left:4px;top:7px"></div><div class="btn" style="left:22px;top:3px;width:73px;height:21px">Tabular</div>`, ["fluids", 244, 180, 160, 27]],
+  ["Tab bar", "19 px tabs #f3f3f3 · selected 21 px #f9f9f9 joins the page", 26, `<div class="tabbar"><div class="tab" style="left:4px;top:5px;width:62px;height:19px;border-bottom:1px solid #e5e5e5"><span style="position:absolute;left:50%;top:1px;transform:translateX(-50%)">Viscosity</span></div><div class="tab sel" style="left:-58px;top:3px;width:62px;height:21px"><span style="position:absolute;left:50%;top:0;transform:translateX(-50%)">Density</span></div></div>`, ["fluids", 58, 148, 160, 26], el => { el.querySelector(".tab.sel").style.left = "4px"; el.querySelectorAll(".tab")[0].style.left = "66px"; }],
+  ["Spin box", "line edit + 14 px #efefef button column", 24, `<div class="le" style="left:4px;top:2px;width:47px;height:20px">0.0010</div><div class="abs" style="left:51px;top:2px;width:14px;height:20px;background:#efefef;border:1px solid #acacac"><svg width="12" height="18" viewBox="0 0 12 18" style="position:absolute;left:0;top:0"><path d="M3 7 L6 4 L9 7Z M3 11 L6 14 L9 11Z" fill="#000"/></svg></div>`, ["mesh", 202, 872, 160, 24]],
+  ["Group box", "1 px #dcdcdc frame broken by the title", 44, `<div class="grp" style="left:6px;top:12px;width:146px;height:30px"><span class="t">Global</span></div>`, ["initial", 58, 80, 160, 44]],
+  ["Summary bar", "etched #a0a0a0 + #ffffff frame · bold label · value field", 38, `<div class="abs" style="left:2px;top:4px;width:156px;height:31px;border:1px solid #a0a0a0;box-shadow:inset 1px 1px 0 #fff,1px 1px 0 #fff;font-weight:700;padding:7px 0 0 26px;white-space:nowrap">Total calc…</div>`, ["mesh", 58, 451, 160, 38]],
+  ["Dock title", "22 px #006dc3 · #0078d7 / #005ca5 edges · white text", 26, `<div class="dock-title" style="left:0;top:2px;width:160px;height:22px"><span style="position:absolute;left:6px;top:2px">Fluids</span></div>`, ["fluids", 54, 18, 160, 26]],
+  ["Table header", "frame #828790 · white 38 px header · #e5e5e5 lines", 44, `<div class="abs" style="left:4px;top:4px;width:156px;height:40px;border:1px solid #828790;border-bottom:0;background:#fff"><div class="abs" style="left:38px;top:0;width:1px;height:39px;background:#e5e5e5"></div><div class="abs" style="left:120px;top:0;width:1px;height:39px;background:#e5e5e5"></div><span class="abs" style="left:14px;top:11px">#</span><span class="abs" style="left:62px;top:11px">Name</span></div>`, ["mesh", 58, 189, 160, 44]],
+];
+document.getElementById("gal").innerHTML = G.map(([n, d, h], i) => `<div class="gi"><h3>${n}</h3><div class="d">${d}</div><div class="pair" style="--h:${h * 2}px"><div><div class="zoom f3" id="g${i}" style="width:160px;height:${h}px"></div><span class="lab">CSS</span></div><div><div class="refc" id="r${i}"></div><span class="lab">crop</span></div></div></div>`).join("");
+G.forEach(([n, d, h, html, [f, x, y, w], fix], i) => {
+  const g = document.getElementById("g" + i); g.innerHTML = html; if (fix) fix(g);
+  const r = document.getElementById("r" + i); Object.assign(r.style, { backgroundImage: `url('${REF[f]}')`, backgroundPosition: `${-x * 2}px ${-y * 2}px`, backgroundSize: `${{ fluids: 515, mesh: 512, initial: 500 }[f] * 2}px auto` });
+});
+
+/* ---------- 04 sidebar ---------- */
+const SN = [["Global", "page 1 · gear + globe"], ["Physics", "page 2 · toggle switches"], ["Fluids", "page 3 · beaker on scale + chart"], ["Geometry", "page 4 · cylinder + blocks"], ["Mesh", "page 5 · subdivided cube"],
+  ["Boundaries", "page 6 · cube with dotted face"], ["Initial", "page 7 · dial with drop"], ["Output", "page 8 · plot + magnifier"], ["Numerics", "page 9 · knob with dots"], ["F + eye + !", "group 2 · with ⌄⌄ expander"],
+  ["(tool)", "curve on axes"], ["(tool)", "flow through stack + chart"], ["(tool)", "Σ cube"], ["(tool)", "list of arrows"], ["(tool)", "arrow through stack"], ["(tool)", "dispersed spheres"], ["(tool)", "coil"], ["(tool)", "converging arrows (gray)"], ["(tool)", "globe + !"], ["(tool) ▾", "group 4 · sphere + diagonal"]];
+document.getElementById("sideg").innerHTML = SIDE.map(([x, y], i) => `<figure><div class="cr" style="background-image:url('${REF.fluids}');background-size:${515 * 2}px auto;background-position:${-(x - 0) * 2}px ${-(y - 0) * 2}px"></div><figcaption>${SN[i][0]}<small>${SN[i][1]}${i < 9 ? " (INF)" : i >= 10 ? " (UNK name)" : ""}</small></figcaption></figure>`).join("");
+const SB = [["blue", 40.9, "#5c99cb"], ["neutral", 25.8, "#cad7e0"], ["green", 14.7, "#67b762"], ["orange", 5.7, "#f1a163"], ["cyan", 5.3, "#5bb2d8"], ["yellow", 3.6, "#f6da42"], ["red", 2.0, "#ee2a57"], ["magenta", 1.8, "#e17fac"], ["dark", 0.3, "#4a4747"]];
+document.getElementById("sbars").innerHTML = SB.map(([n, v, c]) => `<div class="bar"><span>${n}</span><span class="t"><i style="width:${v / 41 * 100}%;background:${c}"></i></span><span class="v">${v}%</span></div>`).join("") + `<p class="cap">Blue ramp #155f9b → #5c99cb → #8cb8e2 (p10 / p50 / p90).</p>`;
+
+/* ---------- 05 palette ---------- */
+const CH = [["#f0f0f0", "dock / panel face"], ["#f9f9f9", "tab page · sidebar · selected tab"], ["#f3f3f3", "unselected tab · app tabs"], ["#e5e5e5", "tab & page edges"], ["#add8e6", "sidebar edge + group rules"],
+  ["#006dc3", "dock title fill"], ["#0078d7", "title edge (accent)"], ["#005ca5", "title inner line"], ["#353637", "title glyphs"], ["#ececec", "edit top/left"], ["#838383", "edit bottom"], ["#d2d2d2", "combo border"],
+  ["#d0d0d0", "button border"], ["#626262", "checkbox"], ["#dcdcdc", "group box"], ["#828790", "table / list frame"], ["#d9d9d9", "list selection"], ["#a0a0a0", "etched dark"], ["#cce8ff", "arrow button edge"], ["#e5f3ff", "arrow button fill"], ["#858585", "scroll thumb"]];
+document.getElementById("chips").innerHTML = CH.map(([h, n]) => `<div class="chip"><i style="background:${h}"></i><span>${h}<br>${n}</span></div>`).join("");
+})();
+</script>
+</body>
+</html>

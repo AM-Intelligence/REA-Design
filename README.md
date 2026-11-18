@@ -58,4 +58,4 @@ authorized, its goal, and findings tagged by evidence level. See
 
 | Project | Target | Status |
 |---|---|---|
-| [ui-design](projects/ui-design/) | Front-end UIs (websites + screenshots): design extraction | navier, paraview, solidworks delivered |
+| [ui-design](projects/ui-design/) | Front-end UIs (websites + screenshots): design extraction | 4 targets delivered (navier, paraview, solidworks, flow3d) |

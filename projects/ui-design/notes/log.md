@@ -25,3 +25,11 @@
 - Measured the row bands, rules, separators and tab dividers, and segmented the icons and labels with connected components. Derived the font size from Segoe UI's metrics, read from `/mnt/c/Windows/Fonts/segoeui.ttf`.
 - Built `schematic.html` on a 2409×232 stage. The icons are crops of the reference (CSS backgrounds pointing at `target/`) and the text is live Segoe UI. Calibrated headless (the window must be at least 320px tall: headless window size includes about 87px of browser chrome). Labels land within ±1px.
 - The verification pass corrected the heads-up toolbar labels, tab padding, measured colours, and the boss/cut colour claim.
+
+## 2026-11-18: flow3d (parameter pane + sidebar)
+
+- Saved three lossless captures (Fluids, Mesh, Initial Conditions) to `target/flow3d/`.
+- Profiled the bands, sidebar icons and rules, and the white widget boxes (`evidence/flow3d/white-boxes.json`), then scanned widget edges to get exact colours.
+- Built `schematic.html`: a Fluids pane and sidebar rebuild, zone maps for Mesh and Initial Conditions, a widget gallery and the sidebar set.
+- The first calibration used Segoe UI 12px and came out 3–22px too wide. Width fitting and glyph-shape correlation identified Tahoma 8pt instead. After switching, text lands within ±2px and 96.6% of pixels match exactly.
+- Also corrected several estimated zone boxes (the Initial Conditions group boxes, the Mesh toolbars) against measured frames.
