@@ -4,11 +4,11 @@
 |---|---|
 | Target | Multiple front-end UIs (live websites + screenshots); one sub-folder per target |
 | Platform / format | Web pages (HTML/CSS) and raster screenshots |
-| Source of target | navier: public pages and assets from https://navier.ai/ (curl, 2026-11-18), plus a reference screenshot from the user |
+| Source of target | navier: public pages and assets from https://navier.ai/ (curl, 2026-11-18) and the user's screenshot. paraview: Kitware/ParaView v4.1.0 source (BSD-style) and the user's screenshot |
 | SHA-256 | per target in `evidence/<target>/MANIFEST.sha256` |
 | Authorization | Design study of publicly served pages, for reference. No access controls bypassed. Outputs are for internal reference, not for cloning a brand. |
 | Started | 2026-11-18 |
-| Status | navier: delivered, awaiting review |
+| Status | navier and paraview delivered, awaiting review |
 
 ## Goal
 
@@ -38,5 +38,6 @@ Within `target/`, `snapshots/` and `evidence/`, each target has its own `<target
 | Target | Section | Deliverables | Status |
 |---|---|---|---|
 | navier | light “engineering” section of navier.ai | `design/navier/` | awaiting review |
+| paraview | ParaView 4.1 view-manipulation icons and layout | `design/paraview/` | awaiting review |
 
 See `notes/findings.md`.

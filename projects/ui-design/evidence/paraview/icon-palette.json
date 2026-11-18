@@ -1,0 +1,250 @@
+{
+ "families": {
+  "olive": {
+   "pixels": 226,
+   "dark(5%)": "#555542",
+   "mid(50%)": "#757354",
+   "light(95%)": "#737c54",
+   "top": [
+    "#555542",
+    "#717556",
+    "#707457",
+    "#727559",
+    "#737c54"
+   ]
+  },
+  "neutral": {
+   "pixels": 1241,
+   "dark(5%)": "#6f6f58",
+   "mid(50%)": "#6f7059",
+   "light(95%)": "#e8e7e3",
+   "top": [
+    "#6f7059",
+    "#707059",
+    "#6f6f58",
+    "#e8e7e3",
+    "#8d8c79"
+   ]
+  },
+  "green": {
+   "pixels": 1407,
+   "dark(5%)": "#1b3d0e",
+   "mid(50%)": "#6fbd44",
+   "light(95%)": "#b1dd9c",
+   "top": [
+    "#1b3d0e",
+    "#6fbd44",
+    "#8cc641",
+    "#71a441",
+    "#71bf44"
+   ]
+  },
+  "black": {
+   "pixels": 106,
+   "dark(5%)": "#000000",
+   "mid(50%)": "#000000",
+   "light(95%)": "#0d0d0a",
+   "top": [
+    "#000000",
+    "#020201",
+    "#171813",
+    "#14161b",
+    "#0c0c0a"
+   ]
+  },
+  "yellow": {
+   "pixels": 467,
+   "dark(5%)": "#766d55",
+   "mid(50%)": "#ac9a56",
+   "light(95%)": "#ffc611",
+   "top": [
+    "#ffc611",
+    "#d6ad25",
+    "#796b52",
+    "#797553",
+    "#7e7850"
+   ]
+  },
+  "red": {
+   "pixels": 366,
+   "dark(5%)": "#a9694b",
+   "mid(50%)": "#f26d51",
+   "light(95%)": "#ff3300",
+   "top": [
+    "#ff3300",
+    "#ee3823",
+    "#bd4e28",
+    "#e13f12",
+    "#ae5431"
+   ]
+  },
+  "blue": {
+   "pixels": 17,
+   "dark(5%)": "#182439",
+   "mid(50%)": "#43516b",
+   "light(95%)": "#98a7c3",
+   "top": [
+    "#43516b",
+    "#364a6d",
+    "#324363",
+    "#98a7c3",
+    "#414f68"
+   ]
+  }
+ },
+ "per_icon": {
+  "pqResetCamera24": {
+   "neutral": 0.51,
+   "green": 0.35,
+   "olive": 0.14
+  },
+  "pqZoomToData24": {
+   "black": 0.48,
+   "green": 0.31,
+   "neutral": 0.21
+  },
+  "pqZoomToSelection24": {
+   "green": 0.58,
+   "neutral": 0.42
+  },
+  "pqXPlus24": {
+   "yellow": 0.35,
+   "red": 0.25,
+   "olive": 0.19,
+   "green": 0.19,
+   "neutral": 0.01
+  },
+  "pqXMinus24": {
+   "yellow": 0.34,
+   "red": 0.26,
+   "green": 0.21,
+   "olive": 0.18,
+   "neutral": 0.01
+  },
+  "pqYPlus24": {
+   "yellow": 0.43,
+   "green": 0.24,
+   "red": 0.22,
+   "olive": 0.09,
+   "neutral": 0.02
+  },
+  "pqYMinus24": {
+   "yellow": 0.45,
+   "green": 0.21,
+   "red": 0.2,
+   "olive": 0.13,
+   "neutral": 0.02
+  },
+  "pqZPlus24": {
+   "yellow": 0.34,
+   "green": 0.25,
+   "red": 0.2,
+   "olive": 0.19,
+   "neutral": 0.01
+  },
+  "pqZMinus24": {
+   "yellow": 0.4,
+   "green": 0.26,
+   "red": 0.17,
+   "olive": 0.15,
+   "neutral": 0.02
+  },
+  "pqShowOrientationAxes24": {
+   "yellow": 0.29,
+   "green": 0.21,
+   "blue": 0.18,
+   "red": 0.16,
+   "neutral": 0.15,
+   "black": 0.01
+  },
+  "pqShowCenterAxes24": {
+   "green": 0.52,
+   "neutral": 0.33,
+   "yellow": 0.1,
+   "olive": 0.05
+  },
+  "pqResetCenter24": {
+   "green": 0.56,
+   "neutral": 0.3,
+   "yellow": 0.1,
+   "olive": 0.05
+  },
+  "pqPickCenter24": {
+   "green": 0.55,
+   "neutral": 0.22,
+   "black": 0.18,
+   "olive": 0.05
+  },
+  "pqUndoCamera24": {
+   "neutral": 0.67,
+   "red": 0.26,
+   "yellow": 0.07
+  },
+  "pqRedoCamera24": {
+   "neutral": 0.71,
+   "green": 0.25,
+   "olive": 0.04
+  },
+  "pqEditCamera16": {
+   "neutral": 0.7,
+   "green": 0.3
+  },
+  "pqSurfaceSelectionCell24": {
+   "neutral": 0.55,
+   "green": 0.44,
+   "olive": 0.01
+  },
+  "pqSurfaceSelectionPoint24": {
+   "neutral": 0.9,
+   "red": 0.08,
+   "green": 0.01,
+   "yellow": 0.01
+  },
+  "pqFrustumSelectionCell24": {
+   "green": 0.8,
+   "neutral": 0.2
+  },
+  "pqFrustumSelectionPoint24": {
+   "neutral": 0.59,
+   "red": 0.41
+  },
+  "pqPolygonSelectSurfaceCell24": {
+   "green": 0.93,
+   "olive": 0.07
+  },
+  "pqPolygonSelectSurfacePoint24": {
+   "green": 0.79,
+   "red": 0.21
+  },
+  "pqSelectBlock24": {
+   "neutral": 0.7,
+   "green": 0.29,
+   "olive": 0.01
+  }
+ },
+ "coverage": {
+  "pqResetCamera24": 0.62,
+  "pqZoomToData24": 0.37,
+  "pqZoomToSelection24": 0.24,
+  "pqXPlus24": 0.44,
+  "pqXMinus24": 0.43,
+  "pqYPlus24": 0.44,
+  "pqYMinus24": 0.41,
+  "pqZPlus24": 0.44,
+  "pqZMinus24": 0.43,
+  "pqShowOrientationAxes24": 0.31,
+  "pqShowCenterAxes24": 0.52,
+  "pqResetCenter24": 0.57,
+  "pqPickCenter24": 0.51,
+  "pqUndoCamera24": 0.63,
+  "pqRedoCamera24": 0.62,
+  "pqEditCamera16": 0.83,
+  "pqSurfaceSelectionCell24": 0.39,
+  "pqSurfaceSelectionPoint24": 0.28,
+  "pqFrustumSelectionCell24": 0.59,
+  "pqFrustumSelectionPoint24": 0.39,
+  "pqPolygonSelectSurfaceCell24": 0.28,
+  "pqPolygonSelectSurfacePoint24": 0.29,
+  "pqSelectBlock24": 0.33
+ }
+}

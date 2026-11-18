@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaView View Controls</title>
+<style>
+:root{
+  /* board */
+  --page:#f5f5f3; --card:#ffffff; --ink:#1d1d1b; --ink-2:#55554f; --ink-3:#7a7a72; --rule:#dcdcd6; --rule-2:#c9c9c2;
+  --accent:#2f5bd3;
+  /* extracted (tokens.json) */
+  --pv-window:#efefef; --pv-rule:#c7c7c7; --pv-active:#0000ff;
+  --pv-x:#ff3300; --pv-y:#ffc611; --pv-z:#8cc641;
+  --pv-outline:#6f7059; --pv-label:#555542; --pv-green:#6fbd44; --pv-green-l:#b1dd9c; --pv-green-d:#1b3d0e;
+  --pv-bg-top:#030329; --pv-bg-bot:#51566d;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --page:#161615; --card:#1f1f1d; --ink:#ececE8; --ink-2:#b4b4ac; --ink-3:#8c8c84; --rule:#33332f; --rule-2:#44443f; --accent:#7b9cff; }
+}
+:root[data-theme="dark"]{ --page:#161615; --card:#1f1f1d; --ink:#ececE8; --ink-2:#b4b4ac; --ink-3:#8c8c84; --rule:#33332f; --rule-2:#44443f; --accent:#7b9cff; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 var(--sans)}
+.wrap{max-width:1280px;margin:0 auto;padding:40px 16px 96px}
+@media (min-width:700px){.wrap{padding:56px 32px 120px}}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:650;max-width:24ch}
+.lede{color:var(--ink-2);max-width:78ch;margin:14px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font:12px var(--mono);color:var(--ink-3)}
+.legend b{color:var(--ink);font-weight:600}
+section{margin-top:64px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--rule-2);padding-top:18px;margin-bottom:18px}
+.sh h2{margin:0;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.015em;font-weight:620}
+.sh .n{font:12px var(--mono);color:var(--ink-3)}
+.note{color:var(--ink-2);max-width:82ch;margin:0 0 16px;font-size:14px}
+.note b{color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cap{font:12px/1.5 var(--mono);color:var(--ink-3);margin-top:10px}
+.tag{font:11px var(--mono);color:var(--ink-3)}
+code{font:12.5px var(--mono)}
+
+/* ===== ParaView chrome rebuild (always light: it is a specimen) ===== */
+.pv{background:var(--pv-window);color:#202020;font:13px/1.2 Ubuntu,"DejaVu Sans",var(--sans);color-scheme:light;border:1px solid #b9b9b9}
+.pv img{image-rendering:auto;display:block}
+.pv-row{height:38px;display:flex;align-items:center;border-bottom:1px solid var(--pv-rule);padding-left:2px}
+.grip{width:6px;height:28px;margin:0 0 0 0;flex:none;background:radial-gradient(circle,#9b9b9b 0 1px,transparent 1.2px) 0 0/3px 3px;opacity:.85}
+.tgap{width:9px;flex:none}
+.tb{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid transparent;border-radius:3px;background:none;padding:0;cursor:pointer}
+.tb:hover{border-color:#a9a9a9;background:linear-gradient(#fafafa,#e3e3e3)}
+.tb:active,.tb[aria-pressed="true"]{border-color:#9a9a9a;background:linear-gradient(#d9d9d9,#e8e8e8);box-shadow:inset 0 1px 2px #0002}
+.tb:disabled{cursor:default;background:none;border-color:transparent;box-shadow:none}
+.tb:disabled img,.vb:disabled img{filter:grayscale(1) brightness(1.25) contrast(.55);opacity:.75}
+.tb:focus-visible,.vb:focus-visible,.fb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* layout area */
+.pv-layout{height:460px;padding:4px;display:flex;background:var(--pv-window)}
+.split{display:flex;flex:1;min-width:0;min-height:0;gap:4px}
+.split.v{flex-direction:column}
+.split>*{flex:1 1 0;min-width:0;min-height:0}
+.frame{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0}
+.frame .title{height:24px;flex:none;display:flex;align-items:center;padding-left:4px;gap:0;background:var(--pv-window);overflow:hidden}
+.vb{width:22px;height:22px;flex:none;display:grid;place-items:center;border:1px solid transparent;border-radius:2px;background:none;padding:0;cursor:pointer;font:500 11px/1 Ubuntu,"DejaVu Sans",sans-serif;color:#3a3a3a}
+.vb:hover{border-color:#ababab;background:linear-gradient(#fbfbfb,#e6e6e6)}
+.vb[aria-pressed="true"]{border-color:#9a9a9a;background:linear-gradient(#d6d6d6,#e6e6e6);box-shadow:inset 0 1px 2px #0002}
+.vb:disabled{cursor:default;background:none;border-color:transparent}
+.vb img{width:16px;height:16px}
+.title .sp{flex:1}
+.fbs{display:flex;gap:0;margin-right:2px}
+.fb{width:22px;height:22px;display:grid;place-items:center;border:1px solid #a8a8a8;border-radius:3px;background:linear-gradient(#fbfbfb,#e4e4e4);padding:0;cursor:pointer;margin-left:-1px}
+.fb:hover{background:linear-gradient(#ffffff,#ececec);border-color:#8f8f8f;position:relative}
+.fb img{width:12px;height:12px}
+.fb svg{width:12px;height:12px;display:block}
+.body{flex:1;position:relative;min-height:0;overflow:hidden;border:2px solid transparent}
+.frame.active .body{border-color:var(--pv-active)}
+.frame.maxed{position:absolute;inset:4px;z-index:5}
+.render{background:linear-gradient(var(--pv-bg-top),var(--pv-bg-bot));cursor:grab}
+.render.picking{cursor:crosshair}
+.chart{background:#fff}
+.empty{background:var(--pv-window);display:grid;place-content:center;gap:6px;padding:12px;border-color:#c9c9c9!important;border-width:1px!important;border-style:solid!important}
+.empty button{font:13px Ubuntu,"DejaVu Sans",sans-serif;min-width:170px;height:28px;border:1px solid #a8a8a8;border-radius:3px;background:linear-gradient(#fbfbfb,#e4e4e4);cursor:pointer}
+.empty .lab{font:12px Ubuntu,"DejaVu Sans",sans-serif;color:#555;text-align:center;margin-bottom:4px}
+
+/* 3D scene */
+.scene{position:absolute;left:50%;top:50%;width:0;height:0;perspective:none;transform-style:preserve-3d}
+.cam{position:absolute;left:0;top:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.cam.instant{transition:none}
+.ax{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.ax .shaft{position:absolute;left:0;top:-2px;height:4px;border-radius:2px;transform-origin:0 50%}
+.ax .lab{position:absolute;font:600 13px/1 var(--mono);color:#fff;text-shadow:0 1px 2px #000a;transform:translate(-50%,-50%)}
+.box{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.ax2d{position:absolute;left:0;top:0;font:600 13px/1 var(--mono);color:#fff;text-shadow:0 1px 2px #000a;transition:transform .45s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.ax2d.sm{font-size:10px}
+.ax2d.instant{transition:none}
+.face{position:absolute;border:1.5px solid #e9e9e9;background:transparent}
+.ori{position:absolute;left:14px;bottom:14px;width:70px;height:70px;pointer-events:none}
+.centerx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.centerx i{position:absolute;background:#e7e7e7;opacity:.9}
+.statusbar{height:24px;border-top:1px solid var(--pv-rule);font:12px Ubuntu,"DejaVu Sans",sans-serif;color:#444;display:flex;align-items:center;padding:0 8px;gap:12px}
+
+/* compare */
+.cmp{display:grid;gap:10px}
+.cmp .lab{font:12px var(--mono);color:var(--ink-3)}
+.refstrip{background-image:url("../../target/paraview/reference-gui.png");background-repeat:no-repeat;image-rendering:pixelated;border:1px solid var(--rule)}
+.x2{transform:scale(2);transform-origin:0 0}
+
+/* icon specimens */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.spec{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.spec[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-1px}
+.spec .row{display:flex;align-items:end;gap:10px;min-height:52px}
+.spec .chk{background:#efefef;padding:4px;border-radius:3px}
+.spec .x1{width:24px;height:24px}
+.spec .x2i{width:48px;height:48px;image-rendering:pixelated}
+.spec .d16{width:16px;height:16px}
+.spec .nm{font:600 12.5px var(--sans);margin-top:8px}
+.spec .tt{font:11.5px var(--mono);color:var(--ink-3);line-height:1.4;margin-top:2px}
+.inspector{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:20px;align-items:start}
+.zoom{position:relative;width:min(100%,384px);aspect-ratio:1;background:repeating-conic-gradient(#e6e6e6 0 25%,#f7f7f7 0 50%) 0 0/32px 32px;border:1px solid var(--rule)}
+.zoom canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.hexinfo{font:13px var(--mono);color:var(--ink-2);display:flex;align-items:center;gap:10px;min-height:28px}
+.hexinfo i{display:inline-block;width:22px;height:22px;border:1px solid var(--rule-2);border-radius:3px}
+.fams{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fams span{font:11.5px var(--mono);border:1px solid var(--rule);border-radius:999px;padding:2px 9px;color:var(--ink-2)}
+
+/* axis grammar */
+.axes6{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.a6{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.a6 img{width:72px;height:72px;image-rendering:pixelated;background:#efefef;border-radius:3px}
+.a6 .t{font:600 13px var(--sans)}
+.a6 .d{font:12px/1.45 var(--mono);color:var(--ink-3)}
+.code3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.code3 .c{border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--card)}
+.code3 .sw{height:58px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
+.code3 .m{padding:10px 12px;font:12px/1.5 var(--mono);color:var(--ink-2)}
+.code3 .m b{font:600 14px var(--sans);color:var(--ink);display:block;margin-bottom:2px}
+
+/* motifs */
+table.motifs{width:100%;border-collapse:collapse;font-size:14px}
+.motifs th,.motifs td{border-top:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:middle}
+.motifs th{font:600 12px var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.motifs td.ic{white-space:nowrap}
+.motifs td.ic img{width:24px;height:24px;display:inline-block;margin-right:4px;vertical-align:middle;background:#efefef;border-radius:2px;padding:2px;box-sizing:content-box}
+
+/* palette */
+.fam{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--rule);padding:12px 0}
+.fam .bar{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;margin-top:6px}
+.fam .bar i{display:block;height:100%;background:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:grid;grid-template-rows:40px auto;width:96px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
+.chip span{font:11px var(--mono);padding:4px 6px;color:var(--ink-2)}
+.dims{font:12px var(--mono);fill:var(--ink-2)}
+@media (max-width:760px){ .inspector{grid-template-columns:minmax(0,1fr)} .code3{grid-template-columns:minmax(0,1fr)} .fam{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){ .cam{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">ui-design / paraview / view controls</p>
+  <h1>ParaView 4.1: view-control icons and layout</h1>
+  <p class="lede">The controls that change what you see (camera presets, centre of rotation, per-view tools and view splitting) are rebuilt here from ParaView v4.1.0's own icons and layout code, with each placement measured against the reference screenshot. Panel 01 works: the camera buttons turn the scene, camera history has undo and redo, and the frame buttons split, maximize and close views.</p>
+  <div class="legend"><span><b>OBS</b> source / icon pixels</span><span><b>MEAS</b> screenshot</span><span><b>INF</b> interpretation</span><span>Icons © Kitware / Sandia, ParaView License v1.2</span></div>
+
+  <!-- 01 ─ Live rebuild -->
+  <section id="live">
+    <div class="sh"><h2>Rebuilt toolbars and view frames</h2><span class="n">01</span></div>
+    <p class="note">Row 2 of the main window holds the <b>camera toolbar</b> (Reset, Zoom To Data, Zoom to Box, ±X ±Y ±Z) and the <b>axes toolbar</b> (orientation axes and centre of rotation). These act on the <b>active view</b>, the one with the blue border. Each view frame carries its own title bar with camera history, the 3D/2D toggle and selection tools, plus the split, maximize and close buttons on the right. Click a view to activate it. Drag in a 3D view to rotate it.</p>
+    <div class="scroll-x"><div class="pv" id="pv" style="min-width:880px">
+      <div class="pv-row" role="toolbar" aria-label="Camera and axes toolbars">
+        <span class="grip" aria-hidden="true"></span>
+        <span id="camTb" style="display:flex"></span>
+        <span class="tgap"></span><span class="grip" aria-hidden="true"></span>
+        <span id="axTb" style="display:flex"></span>
+      </div>
+      <div class="pv-layout" id="layout" style="position:relative"></div>
+      <div class="statusbar"><span id="status">Ready</span></div>
+    </div></div>
+    <p class="cap">Measured: toolbar row 38px · button pitch 34px (24px icon) · 6px dotted grip · 9px between toolbars · title bar 24px · title icons 16px at a 22px pitch · frame buttons 22px with 12px glyphs · active border 2px #0000ff.</p>
+  </section>
+
+  <!-- 02 ─ Compare -->
+  <section id="compare">
+    <div class="sh"><h2>Checked against the screenshot</h2><span class="n">02</span></div>
+    <p class="note">Each pair shows the reference screenshot crop above and the rebuild below, both at 2×. The icon art is ParaView's own, so differences show up only in chrome details (the Qt/GTK button bevels) and in the screenshot's resampling blur.</p>
+    <div class="card scroll-x"><div class="cmp" style="min-width:960px">
+      <div class="lab">Reference: camera + axes toolbars (x 520–990, y 94–131)</div>
+      <div style="width:940px;height:74px;overflow:hidden"><div class="refstrip x2" style="width:470px;height:37px;background-position:-520px -94px"></div></div>
+      <div class="lab">Rebuild</div>
+      <div style="width:940px;height:76px;overflow:hidden"><div class="x2" id="cmpTb" style="width:470px"></div></div>
+      <div class="lab" style="margin-top:14px">Reference: render-view title bar (x 312–852, y 157–181)</div>
+      <div style="width:1080px;height:50px;overflow:hidden"><div class="refstrip x2" style="width:540px;height:25px;background-position:-312px -157px"></div></div>
+      <div class="lab">Rebuild</div>
+      <div style="width:1080px;height:50px;overflow:hidden"><div class="x2" id="cmpTitle" style="width:540px"></div></div>
+    </div></div>
+  </section>
+
+  <!-- 03 ─ Anatomy -->
+  <section id="anatomy">
+    <div class="sh"><h2>Layout anatomy</h2><span class="n">03</span></div>
+    <div class="card scroll-x"><svg id="anat" viewBox="0 0 1200 520" style="min-width:900px;width:100%;height:auto" role="img" aria-label="Dimensioned diagram of the toolbar and title bar"></svg></div>
+  </section>
+
+  <!-- 04 ─ Axis grammar -->
+  <section id="axes">
+    <div class="sh"><h2>View-direction grammar</h2><span class="n">04</span></div>
+    <p class="note">The axis you look along is a <b>bevelled square</b>, the axis pointing toward or away from you. The two screen axes are <b>arrows</b> in their real on-screen directions, with a pixel label in the empty corner. ParaView's colour code is <b>X red, Y yellow, Z green</b>, not the usual RGB. Click a card to apply that view in panel 01.</p>
+    <div class="axes6" id="axes6"></div>
+    <div class="code3" id="code3"></div>
+  </section>
+
+  <!-- 05 ─ Specimens + inspector -->
+  <section id="icons">
+    <div class="sh"><h2>Icon specimens</h2><span class="n">05</span></div>
+    <p class="note">Each card shows the icon at 1× (24px), 2× (pixelated) and 16px, the size the title bar renders it at. Select an icon to inspect it pixel by pixel; hover over a pixel to read its colour.</p>
+    <div class="inspector card">
+      <div><div class="zoom"><canvas id="zoom" width="24" height="24"></canvas><canvas id="gridc" width="384" height="384" style="image-rendering:auto"></canvas></div>
+        <div class="hexinfo" id="hexinfo"><i></i><span>hover a pixel</span></div></div>
+      <div><div style="font:600 18px var(--sans)" id="insName">—</div><div class="tag" id="insFile"></div><p class="note" id="insDesc" style="margin-top:10px"></p><div class="fams" id="insFams"></div></div>
+    </div>
+    <div class="grid" id="grid" style="margin-top:14px"></div>
+  </section>
+
+  <!-- 06 ─ Motifs -->
+  <section id="motifs">
+    <div class="sh"><h2>Motif dictionary</h2><span class="n">06</span></div>
+    <div class="card scroll-x"><table class="motifs" id="motifTable" style="min-width:640px"><thead><tr><th>Motif</th><th>Means</th><th>Appears in</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- 07 ─ Palette -->
+  <section id="palette">
+    <div class="sh"><h2>Palette</h2><span class="n">07</span></div>
+    <p class="note">Opaque pixels of the 23 view icons, grouped by hue family. Bars show each family's share. Chips show the 5th, 50th and 95th percentile by brightness, then the most frequent colour.</p>
+    <div class="card" id="fams"></div>
+    <h3 style="font-size:15px;margin:28px 0 10px">Chrome</h3>
+    <div class="chips" id="chrome"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+"use strict";
+const IC = n => `icons/${n}.png`;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- data (evidence/paraview/action-map.json) ---------- */
+const CAM = [
+  ["pqResetCamera24","Reset","reset"],["pqZoomToData24","Zoom To Data","zoomData"],["pqZoomToSelection24","Zoom to Box","zoomBox"],
+  ["pqXPlus24","Set view direction to +X","+x"],["pqXMinus24","Set view direction to -X","-x"],
+  ["pqYPlus24","Set view direction to +Y","+y"],["pqYMinus24","Set view direction to -Y","-y"],
+  ["pqZPlus24","Set view direction to +Z","+z"],["pqZMinus24","Set view direction to -Z","-z"]];
+const AX = [["pqShowOrientationAxes24","Show Orientation Axes","ori",true],["pqShowCenterAxes24","Show Center","center",true],
+  ["pqResetCenter24","Reset Center","resetCenter",false],["pqPickCenter24","Pick Center","pick",true]];
+const RV_TITLE = [["pqUndoCamera24","Camera Undo","undo"],["pqRedoCamera24","Camera Redo","redo"],["text:3D","Toggle 3D/2D interaction","mode"],
+  ["pqEditCamera16","Adjust Camera","edit"],["pqSurfaceSelectionCell24","Select Cells On (s)","sel"],["pqSurfaceSelectionPoint24","Select Points On (d)","sel"],
+  ["pqFrustumSelectionCell24","Select Cells Through (f)","sel"],["pqFrustumSelectionPoint24","Select Points Through (g)","sel"],
+  ["pqPolygonSelectSurfaceCell24","Select Cells With Polygon","sel"],["pqPolygonSelectSurfacePoint24","Select Points With Polygon","sel"],["pqSelectBlock24","Select Block (b)","block"]];
+const CH_TITLE = [["pqSelectChartToggle16","Toggle selection","mod"],["pqSelectChartMinus16","Subtract selection","mod"],["pqSelectChartPlus16","Add selection","mod"],
+  ["pqSelectChartPolygon16","Polygon Selection (d)","sel"],["pqSelectChart16","Rectangle Selection (s)","sel"]];
+// ParaView camera presets: look direction + view-up
+const DIRS = {"+x":[[1,0,0],[0,0,1]],"-x":[[-1,0,0],[0,0,1]],"+y":[[0,1,0],[0,0,1]],"-y":[[0,-1,0],[0,0,1]],"+z":[[0,0,1],[0,1,0]],"-z":[[0,0,-1],[0,1,0]]};
+
+/* ---------- small vector helpers ---------- */
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function basisFrom(dir,up){ const d=norm(dir), r=norm(cross(d,up)), u=cross(r,d); return {r,u,d}; }
+function rotAxis(v,k,ang){ // Rodrigues
+  const c=Math.cos(ang),s=Math.sin(ang),kv=cross(k,v),kd=dot(k,v);
+  return norm(v.map((x,i)=>x*c+kv[i]*s+k[i]*kd*(1-c)));
+}
+const css=(B,scale)=>{ // world → screen (x right, y down, z toward viewer)
+  const {r,u,d}=B,s=scale; const m=[r[0]*s,-u[0]*s,-d[0]*s,0, r[1]*s,-u[1]*s,-d[1]*s,0, r[2]*s,-u[2]*s,-d[2]*s,0, 0,0,0,1];
+  return `matrix3d(${m.map(v=>+v.toFixed(5)).join(",")})`;
+};
+
+/* ---------- toolbar buttons ---------- */
+function tbButton(icon,tip,size=24,cls="tb"){
+  const b=document.createElement("button"); b.className=cls; b.type="button"; b.title=tip; b.setAttribute("aria-label",tip);
+  if(icon.startsWith("text:")){ b.textContent=icon.slice(5); }
+  else{ const i=new Image(size,size); i.src=IC(icon); i.alt=""; i.width=size; i.height=size; b.append(i); }
+  return b;
+}
+
+/* ---------- views + layout tree ---------- */
+const layoutEl=document.getElementById("layout"), statusEl=document.getElementById("status");
+let active=null, maxed=null, vid=0;
+const status=t=>{statusEl.textContent=t};
+
+function makeRender(frame){
+  const body=frame.querySelector(".body"); body.className="body render"; body.innerHTML="";
+  const scene=document.createElement("div"); scene.className="scene";
+  const cam=document.createElement("div"); cam.className="cam";
+  // bounding box 160³ centred at origin (like the outline in the screenshot)
+  const S=150, box=document.createElement("div"); box.className="box";
+  const faces=[[0,0,S/2,0,0],[0,0,-S/2,0,0],[S/2,0,0,0,90],[-S/2,0,0,0,90],[0,S/2,0,90,0],[0,-S/2,0,90,0]];
+  for(const [x,y,z,rx,ry] of faces){ const f=document.createElement("div"); f.className="face";
+    Object.assign(f.style,{width:S+"px",height:S+"px",left:-S/2+"px",top:-S/2+"px",transform:`translate3d(${x}px,${-y}px,${z}px) rotateX(${rx}deg) rotateY(${ry}deg)`}); box.append(f); }
+  cam.append(box);
+  // axes from the corner
+  const mkAx=(col,lab,rot)=>{ const a=document.createElement("div"); a.className="ax"; a.style.transform=`translate3d(${-S/2}px,${-S/2}px,${-S/2}px) ${rot}`;
+    a.innerHTML=`<div class="shaft" style="width:${S+30}px;background:${col}"></div><div class="shaft" style="width:${S+30}px;background:${col};transform:rotateX(90deg)"></div>`; return a; };
+  cam.append(mkAx("var(--pv-x)","X","rotateY(0deg)"), mkAx("var(--pv-y)","Y","rotateZ(90deg)"), mkAx("var(--pv-z)","Z","rotateY(-90deg)"));
+  const labs=["X","Y","Z"].map(t=>{ const l=document.createElement("div"); l.className="ax2d"; l.textContent=t; scene.append(l); return l; });
+  scene.append(cam); body.append(scene);
+  // orientation axes (corner) + centre axes
+  const ori=document.createElement("div"); ori.className="ori"; ori.innerHTML=`<div class="scene" style="left:35px;top:35px"><div class="cam" style="transition:inherit"></div></div>`;
+  const ocam=ori.querySelector(".cam");
+  ocam.append(...[["var(--pv-x)","rotateY(0deg)"],["var(--pv-y)","rotateZ(90deg)"],["var(--pv-z)","rotateY(-90deg)"]].map(([c,r])=>{const a=document.createElement("div");a.className="ax";a.style.transform=r;a.innerHTML=`<div class="shaft" style="width:24px;height:3px;top:-1.5px;background:${c}"></div><div class="shaft" style="width:24px;height:3px;top:-1.5px;background:${c};transform:rotateX(90deg)"></div>`;return a;}));
+  const olabs=["X","Y","Z"].map(t=>{ const l=document.createElement("div"); l.className="ax2d sm"; l.textContent=t; ori.querySelector(".scene").append(l); return l; });
+  const cx=document.createElement("div"); cx.className="centerx"; cx.innerHTML=`<i style="left:-22px;top:-.5px;width:44px;height:1px"></i><i style="left:-.5px;top:-22px;width:1px;height:44px"></i>`;
+  body.append(ori,cx);
+  const st={kind:"render",B:basisFrom([-1,-1.2,-.8],[0,0,1]),scale:1,showOri:true,showCenter:false,picking:false,mode3D:true,hist:[],fut:[]};
+  frame._v=st;
+  st.apply=(instant)=>{ cam.classList.toggle("instant",!!instant); ocam.classList.toggle("instant",!!instant);
+    cam.style.transform=css(st.B,st.scale); ocam.style.transform=css(st.B,1);
+    const proj=(p,k)=>[dot(p,st.B.r)*k, -dot(p,st.B.u)*k];
+    [[1,0,0],[0,1,0],[0,0,1]].forEach((e,i)=>{ const tip=e.map((v,j)=>-S/2+v*(S+46)); const [x,y]=proj(tip,st.scale); labs[i].style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;
+      const [ox,oy]=proj(e.map(v=>v*33),1); olabs[i].style.transform=`translate(${ox}px,${oy}px) translate(-50%,-50%)`; });
+    labs.concat(olabs).forEach(l=>l.classList.toggle("instant",!!instant));
+    ori.style.display=st.showOri?"":"none"; cx.style.display=st.showCenter?"":"none"; body.classList.toggle("picking",st.picking); refreshTitle(frame); syncGlobal(); };
+  st.push=()=>{ st.hist.push({B:{...st.B},scale:st.scale}); if(st.hist.length>40) st.hist.shift(); st.fut=[]; };
+  st.apply(true);
+  // drag rotate (3D) / pan-free 2D
+  let drag=null;
+  body.addEventListener("pointerdown",e=>{ activate(frame); if(st.picking){ st.picking=false; status("Center picked (demo)"); st.apply(); return; }
+    drag={x:e.clientX,y:e.clientY,B0:st.B,moved:false}; body.setPointerCapture(e.pointerId); });
+  body.addEventListener("pointermove",e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if(Math.abs(dx)+Math.abs(dy)<2) return;
+    if(!drag.moved){ st.push(); drag.moved=true; }
+    if(!st.mode3D){ status("2D mode: rotation disabled"); return; }
+    let {r,u,d}=drag.B0; const ay=-dx*0.01, ax=-dy*0.01;
+    d=rotAxis(d,u,ay); r=rotAxis(r,u,ay); d=rotAxis(d,r,ax); u=rotAxis(u,r,ax);
+    st.B={r,u,d}; st.apply(true); });
+  body.addEventListener("pointerup",()=>{ drag=null; });
+  body.addEventListener("wheel",e=>{ e.preventDefault(); st.scale=Math.min(2.5,Math.max(.3,st.scale*(e.deltaY<0?1.1:.9))); st.apply(true); },{passive:false});
+  buildTitle(frame,RV_TITLE);
+}
+function makeChart(frame){
+  const body=frame.querySelector(".body"); body.className="body chart"; frame._v={kind:"chart"};
+  body.innerHTML=`<svg viewBox="0 0 400 260" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><g stroke="#e6e6e6">${Array.from({length:7},(_,i)=>`<line x1="40" x2="390" y1="${20+i*35}" y2="${20+i*35}"/>`).join("")}${Array.from({length:7},(_,i)=>`<line y1="20" y2="230" x1="${40+i*58}" x2="${40+i*58}"/>`).join("")}</g><polyline fill="none" stroke="#e01b1b" stroke-width="1.6" points="40,229 120,229 150,229 160,140 170,40 182,60 196,140 208,165 218,170 236,229 330,229 345,226 390,229"/><text x="215" y="14" font-size="11" text-anchor="middle" font-family="sans-serif" fill="#222">Intensity v/s Probe Location</text></svg>`;
+  buildTitle(frame,CH_TITLE);
+}
+function makeEmpty(frame){
+  const body=frame.querySelector(".body"); body.className="body empty"; frame._v={kind:"empty"};
+  body.innerHTML=`<div class="lab">Create View</div>`;
+  for(const [t,f] of [["Render View",makeRender],["Line Chart View",makeChart]]){ const b=document.createElement("button"); b.textContent=t; b.onclick=()=>{ f(frame); activate(frame); status(t+" created"); }; body.append(b); }
+  buildTitle(frame,[]);
+}
+function newFrame(kind){
+  const f=document.createElement("div"); f.className="frame"; f.dataset.id=++vid;
+  f.innerHTML=`<div class="title"></div><div class="body"></div>`;
+  f.addEventListener("pointerdown",()=>activate(f),true);
+  (kind==="render"?makeRender:kind==="chart"?makeChart:makeEmpty)(f);
+  return f;
+}
+function buildTitle(frame,items){
+  const t=frame.querySelector(".title"); t.innerHTML="";
+  frame._btns={};
+  for(const [icon,tip,act] of items){
+    const b=tbButton(icon,tip,16,"vb"); t.append(b);
+    (frame._btns[act]??=[]).push(b);
+    b.addEventListener("click",()=>titleAction(frame,act,b));
+  }
+  const sp=document.createElement("span"); sp.className="sp"; t.append(sp);
+  const fbs=document.createElement("span"); fbs.className="fbs";
+  const maxSvg=`<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#222" stroke-width="1"/><rect x="1.5" y="1.5" width="9" height="2" fill="#222"/></svg>`;
+  const restoreSvg=`<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="3.5" y="1.5" width="7" height="7" fill="none" stroke="#222"/><rect x="1.5" y="3.5" width="7" height="7" fill="#efefef" stroke="#222"/></svg>`;
+  const closeSvg=`<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#222" stroke-width="1.4"/></svg>`;
+  const mk=(html,tip,fn)=>{ const b=document.createElement("button"); b.className="fb"; b.type="button"; b.title=tip; b.setAttribute("aria-label",tip); b.innerHTML=html; b.onclick=e=>{e.stopPropagation();fn();}; fbs.append(b); return b; };
+  mk(`<img src="${IC("pqSplitViewH12")}" alt="">`,"Split Horizontal",()=>split(frame,"h"));
+  mk(`<img src="${IC("pqSplitViewV12")}" alt="">`,"Split Vertical",()=>split(frame,"v"));
+  mk(maxed===frame?restoreSvg:maxSvg, maxed===frame?"Restore":"Maximize",()=>toggleMax(frame));
+  mk(closeSvg,"Close",()=>closeFrame(frame));
+  t.append(fbs);
+  refreshTitle(frame);
+}
+function refreshTitle(frame){
+  const st=frame._v, B=frame._btns||{}; if(!st||st.kind!=="render") return;
+  B.undo?.forEach(b=>b.disabled=!st.hist.length); B.redo?.forEach(b=>b.disabled=!st.fut.length);
+  B.block?.forEach(b=>b.disabled=true); // disabled in the screenshot (no composite data)
+  B.mode?.forEach(b=>b.textContent=st.mode3D?"3D":"2D");
+}
+function titleAction(frame,act,btn){
+  activate(frame); const st=frame._v;
+  if(act==="sel"||act==="mod"){ const on=btn.getAttribute("aria-pressed")!=="true";
+    frame.querySelectorAll('.title .vb[aria-pressed="true"]').forEach(x=>x.setAttribute("aria-pressed","false"));
+    btn.setAttribute("aria-pressed",String(on)); status(on?btn.title+": drag in the view to select (demo shows mode only)":"Selection off"); return; }
+  if(st?.kind!=="render") return;
+  if(act==="undo"&&st.hist.length){ st.fut.push({B:st.B,scale:st.scale}); Object.assign(st,st.hist.pop()); st.apply(); status("Camera undo"); }
+  if(act==="redo"&&st.fut.length){ st.hist.push({B:st.B,scale:st.scale}); Object.assign(st,st.fut.pop()); st.apply(); status("Camera redo"); }
+  if(act==="mode"){ st.mode3D=!st.mode3D; st.apply(); status(st.mode3D?"3D interaction":"2D interaction (rotation locked)"); }
+  if(act==="edit"){ status("Adjust Camera opens a dialog in ParaView"); }
+}
+function activate(frame){
+  if(active===frame) return; active?.classList.remove("active"); active=frame; frame.classList.add("active"); syncGlobal();
+}
+function split(frame,dir){
+  const parent=frame.parentElement, s=document.createElement("div"); s.className="split"+(dir==="v"?" v":"");
+  parent.replaceChild(s,frame); const nf=newFrame("empty"); s.append(frame,nf); activate(nf);
+  status(dir==="h"?"Split horizontally: new empty frame on the right":"Split vertically: new empty frame below");
+}
+function closeFrame(frame){
+  const parent=frame.parentElement;
+  if(maxed===frame) toggleMax(frame);
+  if(parent===layoutEl){ const nf=newFrame("empty"); layoutEl.replaceChild(nf,frame); activate(nf); status("Closed: empty frame remains"); return; }
+  frame.remove(); const sib=parent.firstElementChild; parent.parentElement.replaceChild(sib,parent);
+  const first=sib.classList.contains("frame")?sib:sib.querySelector(".frame"); if(active===frame||!active.isConnected) { active=null; activate(first); }
+  status("View closed");
+}
+function toggleMax(frame){
+  if(maxed&&maxed!==frame){ const m=maxed; maxed=null; m.classList.remove("maxed"); rebuildTitle(m); }
+  if(maxed===frame){ maxed=null; frame.classList.remove("maxed"); } else { maxed=frame; frame.classList.add("maxed"); }
+  rebuildTitle(frame); status(maxed?"Maximized":"Restored");
+}
+function rebuildTitle(frame){ const k=frame._v?.kind; buildTitle(frame,k==="render"?RV_TITLE:k==="chart"?CH_TITLE:[]); }
+
+/* ---------- global toolbars ---------- */
+const camTb=document.getElementById("camTb"), axTb=document.getElementById("axTb"); const axBtns={};
+for(const [ic,tip,act] of CAM){ const b=tbButton(ic,tip); b.onclick=()=>camAction(act,tip); camTb.append(b); }
+for(const [ic,tip,act,enabled] of AX){ const b=tbButton(ic,tip); b.disabled=!enabled; axBtns[act]=b; b.onclick=()=>axAction(act,tip); axTb.append(b); }
+function rv(){ const st=active?._v; return st?.kind==="render"?st:null; }
+function camAction(act,tip){
+  const st=rv(); if(!st){ status("Camera tools need an active render view"); return; }
+  st.push();
+  if(DIRS[act]){ const [d,u]=DIRS[act]; st.B=basisFrom(d,u); }
+  if(act==="reset"||act==="zoomData") st.scale=1;
+  if(act==="zoomBox") { st.scale=Math.min(2.5,st.scale*1.6); }
+  st.apply(); status(tip);
+}
+function axAction(act,tip){
+  const st=rv(); if(!st) return;
+  if(act==="ori") st.showOri=!st.showOri;
+  if(act==="center") st.showCenter=!st.showCenter;
+  if(act==="pick") st.picking=!st.picking;
+  st.apply(); status(tip+(act==="pick"&&st.picking?": click in the view":""));
+}
+function syncGlobal(){
+  const st=rv(); camTb.querySelectorAll("button").forEach(b=>b.disabled=!st);
+  axBtns.ori.disabled=axBtns.center.disabled=axBtns.pick.disabled=!st;
+  if(st){ axBtns.ori.setAttribute("aria-pressed",String(st.showOri)); axBtns.center.setAttribute("aria-pressed",String(st.showCenter)); axBtns.pick.setAttribute("aria-pressed",String(st.picking)); }
+}
+
+// initial layout = screenshot: render view | chart view
+const s0=document.createElement("div"); s0.className="split"; layoutEl.append(s0);
+const f1=newFrame("render"), f2=newFrame("chart"); s0.append(f1,f2); activate(f1);
+const cmp=new URLSearchParams(location.search);
+if(cmp.has("dir")) camAction(cmp.get("dir"),"");
+
+/* ---------- 02 compare strips ---------- */
+(function(){
+  const row=document.querySelector(".pv-row").cloneNode(false); row.style.borderBottom="none"; row.style.paddingLeft="0"; row.style.background="var(--pv-window)"; row.style.height="37px";
+  row.append(Object.assign(document.createElement("span"),{className:"grip"}));
+  CAM.forEach(([ic,tip])=>row.append(tbButton(ic,tip)));
+  row.append(Object.assign(document.createElement("span"),{className:"tgap"}),Object.assign(document.createElement("span"),{className:"grip"}));
+  AX.forEach(([ic,tip,,en])=>{const b=tbButton(ic,tip); b.disabled=!en; row.append(b);});
+  const w=document.createElement("div"); w.className="pv"; w.style.border="none"; w.style.paddingLeft="2px"; w.append(row);
+  document.getElementById("cmpTb").append(w);
+  const t=document.createElement("div"); t.className="pv frame"; t.style.border="none"; t.innerHTML=`<div class="title" style="width:540px"></div>`;
+  document.getElementById("cmpTitle").append(t);
+  const fake={querySelector:()=>t.querySelector(".title")}; // reuse builder
+  const title=t.querySelector(".title");
+  RV_TITLE.forEach(([ic,tip,act])=>{ const b=tbButton(ic,tip,16,"vb"); if(act==="redo"||act==="block") b.disabled=true; title.append(b); });
+  title.append(Object.assign(document.createElement("span"),{className:"sp"}));
+  const fbs=document.createElement("span"); fbs.className="fbs";
+  fbs.innerHTML=`<button class="fb"><img src="${IC("pqSplitViewH12")}" alt=""></button><button class="fb"><img src="${IC("pqSplitViewV12")}" alt=""></button><button class="fb"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#222"/><rect x="1.5" y="1.5" width="9" height="2" fill="#222"/></svg></button><button class="fb"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#222" stroke-width="1.4"/></svg></button>`;
+  title.append(fbs);
+})();
+
+/* ---------- 03 anatomy svg (2× scale) ---------- */
+(function(){
+  const svg=document.getElementById("anat"), k=2, X=20;
+  const dim=(x1,x2,y,label,anchor="middle",tx,above)=>`<g class="dm"><line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}"/><line x1="${x1}" x2="${x1}" y1="${y-5}" y2="${y+5}"/><line x1="${x2}" x2="${x2}" y1="${y-5}" y2="${y+5}"/><text class="dims" x="${tx??(x1+x2)/2}" y="${above?y-9:y+18}" text-anchor="${anchor}">${label}</text></g>`;
+  const vdim=(x,y1,y2,label)=>`<g class="dm"><line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}"/><line x1="${x-5}" x2="${x+5}" y1="${y1}" y2="${y1}"/><line x1="${x-5}" x2="${x+5}" y1="${y2}" y2="${y2}"/><text class="dims" x="${x+10}" y="${(y1+y2)/2+4}">${label}</text></g>`;
+  const btn=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="none" stroke="#9a9a9a" stroke-dasharray="3 3"/>`;
+  let h=`<defs><pattern id="dots" width="${3*k}" height="${3*k}" patternUnits="userSpaceOnUse"><circle cx="${1.5*k}" cy="${1.5*k}" r="${.8*k}" fill="#9b9b9b"/></pattern></defs>`;
+  // --- toolbar row ---
+  const Y=56; h+=`<text class="dims" x="${X}" y="20" style="font-weight:600">Main window, toolbar row 2 (shown at 2×)</text>`;
+  const W=(6+9*34+9+6+4*34)*k; h+=`<rect x="${X}" y="${Y}" width="${W}" height="${38*k}" fill="#efefef" stroke="#c7c7c7"/>`;
+  let x=X; const bt=Y+2*k, iy=Y+7*k;
+  h+=`<rect x="${x}" y="${Y+5*k}" width="${6*k}" height="${28*k}" fill="url(#dots)"/>`; x+=6*k; const b0=x;
+  CAM.forEach(([ic])=>{ h+=btn(x,bt,34*k)+`<image href="${IC(ic)}" x="${x+5*k}" y="${iy}" width="${24*k}" height="${24*k}" style="image-rendering:pixelated"/>`; x+=34*k; });
+  const gapStart=x; x+=9*k; h+=`<rect x="${x}" y="${Y+5*k}" width="${6*k}" height="${28*k}" fill="url(#dots)"/>`; x+=6*k;
+  AX.forEach(([ic])=>{ h+=btn(x,bt,34*k)+`<image href="${IC(ic)}" x="${x+5*k}" y="${iy}" width="${24*k}" height="${24*k}" style="image-rendering:pixelated"/>`; x+=34*k; });
+  const below=Y+38*k+16;
+  h+=dim(X,X+6*k,below,"6 grip","start",X);
+  h+=dim(b0+34*k,b0+68*k,below,"34 pitch");
+  h+=dim(b0+34*k+5*k,b0+34*k+29*k,Y-10,"24 icon","middle",undefined,true);
+  h+=dim(gapStart,gapStart+9*k,below,"9 gap");
+  h+=vdim(X+W+14,Y,Y+38*k,"38 row");
+  // --- title bar ---
+  const TY=below+96; h+=`<text class="dims" x="${X}" y="${TY-46}" style="font-weight:600">Render-view title bar (2×)</text>`;
+  const TW=(4+11*22+8)*k; h+=`<rect x="${X}" y="${TY}" width="${TW}" height="${24*k}" fill="#efefef" stroke="#c7c7c7"/>`;
+  let tx=X+4*k; RV_TITLE.forEach(([ic])=>{ h+=btn(tx,TY+1*k,22*k)+(ic.startsWith("text:")?`<text x="${tx+11*k}" y="${TY+16*k}" text-anchor="middle" font-size="${11*k}" font-weight="500" font-family="Ubuntu,DejaVu Sans,sans-serif" fill="#333">3D</text>`:`<image href="${IC(ic)}" x="${tx+3*k}" y="${TY+4*k}" width="${16*k}" height="${16*k}"/>`); tx+=22*k; });
+  h+=dim(X+4*k,X+26*k,TY+24*k+16,"22 pitch","start",X+4*k);
+  h+=dim(X+7*k+22*k*3,X+23*k+22*k*3,TY-8,"16 icon","middle",undefined,true);
+  h+=vdim(X+TW+14,TY,TY+24*k,"24 bar");
+  // --- frame buttons + active border ---
+  const FX=X+TW+110, FY=TY; h+=`<text class="dims" x="${FX}" y="${FY-46}" style="font-weight:600">Frame buttons (2×)</text>`;
+  const glyph=[`<image href="${IC("pqSplitViewH12")}" width="${12*k}" height="${12*k}" style="image-rendering:pixelated"/>`,`<image href="${IC("pqSplitViewV12")}" width="${12*k}" height="${12*k}" style="image-rendering:pixelated"/>`,
+    `<g transform="scale(${k})"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#222"/><rect x="1.5" y="1.5" width="9" height="2" fill="#222"/></g>`,`<g transform="scale(${k})"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#222" stroke-width="1.4"/></g>`];
+  glyph.forEach((g,i)=>{ const bx=FX+i*21*k; h+=`<rect x="${bx}" y="${FY+1*k}" width="${22*k}" height="${22*k}" rx="${3*k}" fill="#f1f1f1" stroke="#a8a8a8"/><g transform="translate(${bx+5*k},${FY+6*k})">${g}</g>`; });
+  h+=dim(FX,FX+22*k,FY+24*k+16,"22 button","start",FX);
+  h+=`<text class="dims" x="${FX}" y="${FY+24*k+58}">split H · split V · maximize · close</text>`;
+  const AY=FY+24*k+82; h+=`<rect x="${FX}" y="${AY}" width="${160}" height="${70}" fill="#232744" stroke="#0000ff" stroke-width="${2*k}"/><text class="dims" x="${FX+176}" y="${AY+30}">2px #0000ff</text><text class="dims" x="${FX+176}" y="${AY+48}">= active view</text>`;
+  const H=AY+90; svg.setAttribute("viewBox",`0 0 ${Math.max(X+W+120,FX+300)} ${H}`);
+  svg.innerHTML=`<style>.dm line{stroke:var(--ink-3);stroke-width:1}</style>`+h;
+})();
+
+/* ---------- 04 axis grammar ---------- */
+const A6=[["pqXPlus24","+X","look +X · up Z","Y points left"],["pqXMinus24","−X","look −X · up Z","Y points right"],["pqYPlus24","+Y","look +Y · up Z","X points right"],
+  ["pqYMinus24","−Y","look −Y · up Z","X points left"],["pqZPlus24","+Z","look +Z · up Y","X points left"],["pqZMinus24","−Z","look −Z · up Y","X points right"]];
+document.getElementById("axes6").innerHTML=A6.map(([ic,t,d,e])=>`<button class="a6" type="button" data-dir="${t.replace("−","-").toLowerCase()}" style="font:inherit;color:inherit;text-align:left;cursor:pointer"><img src="${IC(ic)}" alt=""><div><div class="t">View ${t}</div><div class="d">${d}<br>${e}</div></div></button>`).join("");
+document.querySelectorAll(".a6").forEach(b=>b.onclick=()=>{ if(!rv()) activate(f1.isConnected?f1:active); camAction(b.dataset.dir,"Set view direction to "+b.dataset.dir.toUpperCase()); document.getElementById("live").scrollIntoView({behavior:reduced?"auto":"smooth"}); });
+const CODE=[["X","#ff3300",["#bd4e28","#ff3300","#e13f12","#ae5431"],"shaft #fe4010 → #ff7f5f"],["Y","#ffc611",["#ba9c33","#ffc611","#d6ad25","#a7913b"],"shaft #fec610 → #ffd85b"],["Z","#8cc641",["#7f9e4c","#8cc641","#86b446","#7c964e"],"shaft #75d047 → #ace390"]];
+document.getElementById("code3").innerHTML=CODE.map(([a,h,b,s])=>`<div class="c"><div class="sw">${b.map(c=>`<i style="background:${c}" title="${c}"></i>`).join("")}</div><div class="m"><b>${a} · ${h}</b>bevel top ${b[0]} · right ${b[2]} · bottom ${b[3]}<br>${s}</div></div>`).join("");
+
+/* ---------- 05 specimens + inspector ---------- */
+const SPEC=[
+ ["pqResetCamera24","Reset Camera","Frame with four outward green arrows: fit everything."],
+ ["pqZoomToData24","Zoom To Data","Black 'D' + dotted box + green magnifier badge."],
+ ["pqZoomToSelection24","Zoom to Box","Dotted marquee + magnifier: zoom to a dragged box."],
+ ["pqXPlus24","View +X","Red square faces you; Z up, Y left."],["pqXMinus24","View −X","Mirror of +X."],
+ ["pqYPlus24","View +Y","Yellow square; Z up, X right."],["pqYMinus24","View −Y","Mirror of +Y."],
+ ["pqZPlus24","View +Z","Green square; Y up, X left."],["pqZMinus24","View −Z","Mirror of +Z."],
+ ["pqShowOrientationAxes24","Show Orientation Axes","Mini triad + blue eye (only blue in the set)."],
+ ["pqShowCenterAxes24","Show Center","Circular arrow round a yellow centre dot."],
+ ["pqResetCenter24","Reset Center","Circular arrow + crosshair on the centre."],
+ ["pqPickCenter24","Pick Center","Circular arrow + black pick cursor."],
+ ["pqUndoCamera24","Camera Undo","Khaki camera + red back arrow."],["pqRedoCamera24","Camera Redo","Khaki camera + green forward arrow."],
+ ["pqEditCamera16","Adjust Camera","16px native: camera + magnifier badge."],
+ ["pqSurfaceSelectionCell24","Select Cells On","Marquee + green triangle (cell) + cursor."],
+ ["pqSurfaceSelectionPoint24","Select Points On","Marquee + red vertices (points) + cursor."],
+ ["pqFrustumSelectionCell24","Select Cells Through","Green 3D box: selection through depth."],
+ ["pqFrustumSelectionPoint24","Select Points Through","Box wireframe with red points."],
+ ["pqPolygonSelectSurfaceCell24","Cells With Polygon","Deep-green polygon marquee + cell."],
+ ["pqPolygonSelectSurfacePoint24","Points With Polygon","Deep-green polygon marquee + points."],
+ ["pqSelectBlock24","Select Block","Marquee + blue/green blocks + magnifier."],
+ ["pqSplitViewH12","Split Horizontal","12px: two columns."],["pqSplitViewV12","Split Vertical","12px: two rows."],
+ ["pqSelectChart16","Chart: Rectangle","16px marquee + cursor."],["pqSelectChartPolygon16","Chart: Polygon","16px polygon marquee."]];
+const fam=(r,g,b)=>{ const mx=Math.max(r,g,b)/255, mn=Math.min(r,g,b)/255, v=mx, s=mx?(mx-mn)/mx:0; let h=0; const d=mx-mn;
+  if(d){ const R=r/255,G=g/255,B=b/255; h=mx===R?((G-B)/d)%6:mx===G?(B-R)/d+2:(R-G)/d+4; h*=60; if(h<0)h+=360; }
+  if(v<.18) return "black"; if(s<.22) return "neutral"; if(h<20||h>=340) return "red"; if(h<55) return "yellow"; if(h<75) return "olive"; if(h<170) return "green"; if(h<260) return "blue"; return "other"; };
+const grid=document.getElementById("grid");
+grid.innerHTML=SPEC.map(([ic,n,d])=>{ const sz=/12$/.test(ic)?12:/16$/.test(ic)?16:24;
+  return `<button class="spec" type="button" data-ic="${ic}" data-n="${n}" data-d="${d}" aria-pressed="false"><div class="row"><span class="chk"><img class="x1" src="${IC(ic)}" alt="" style="width:${sz}px;height:${sz}px"></span><span class="chk"><img class="x2i" src="${IC(ic)}" alt="" style="width:${sz*2}px;height:${sz*2}px"></span>${sz===24?`<span class="chk"><img class="d16" src="${IC(ic)}" alt=""></span>`:""}</div><div class="nm">${n}</div><div class="tt">${ic}.png · ${sz}px</div></button>`; }).join("");
+const zc=document.getElementById("zoom"), zx=zc.getContext("2d"), gc=document.getElementById("gridc"), gx=gc.getContext("2d");
+let cur=null;
+function inspect(btn){
+  grid.querySelectorAll(".spec").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+  const img=new Image(); img.onload=()=>{ const w=img.naturalWidth; zc.width=zc.height=w; zx.clearRect(0,0,w,w); zx.drawImage(img,0,0);
+    cur={w,data:zx.getImageData(0,0,w,w).data};
+    gx.clearRect(0,0,384,384); gx.strokeStyle="rgba(0,0,0,.08)"; gx.lineWidth=1; const c=384/w;
+    for(let i=1;i<w;i++){ gx.beginPath(); gx.moveTo(i*c+.5,0); gx.lineTo(i*c+.5,384); gx.moveTo(0,i*c+.5); gx.lineTo(384,i*c+.5); gx.stroke(); }
+    const cnt={}; let tot=0; for(let i=0;i<cur.data.length;i+=4){ if(cur.data[i+3]>200){ const f=fam(cur.data[i],cur.data[i+1],cur.data[i+2]); cnt[f]=(cnt[f]||0)+1; tot++; } }
+    document.getElementById("insFams").innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<span>${f} ${Math.round(100*n/tot)}%</span>`).join("")+`<span>${w}×${w}px</span>`;
+  }; img.src=IC(btn.dataset.ic);
+  document.getElementById("insName").textContent=btn.dataset.n; document.getElementById("insFile").textContent=btn.dataset.ic+".png";
+  document.getElementById("insDesc").textContent=btn.dataset.d;
+}
+grid.querySelectorAll(".spec").forEach(b=>b.onclick=()=>inspect(b)); inspect(grid.querySelector(".spec[data-ic='pqXPlus24']"));
+gc.addEventListener("pointermove",e=>{ if(!cur) return; const r=gc.getBoundingClientRect(), x=Math.floor((e.clientX-r.left)/r.width*cur.w), y=Math.floor((e.clientY-r.top)/r.height*cur.w);
+  if(x<0||y<0||x>=cur.w||y>=cur.w) return; const i=(y*cur.w+x)*4, d=cur.data, hex="#"+[d[i],d[i+1],d[i+2]].map(v=>v.toString(16).padStart(2,"0")).join("");
+  const info=document.getElementById("hexinfo"); info.querySelector("i").style.background=d[i+3]?`rgba(${d[i]},${d[i+1]},${d[i+2]},${d[i+3]/255})`:"transparent";
+  info.querySelector("span").textContent=d[i+3]?`(${x},${y}) ${hex} α${d[i+3]} · ${fam(d[i],d[i+1],d[i+2])}`:`(${x},${y}) transparent`; });
+
+/* ---------- 06 motifs ---------- */
+const MOT=[["Green circle with white magnifier","zoom",["pqZoomToData24","pqZoomToSelection24","pqEditCamera16"]],
+ ["Cursor arrow (khaki / black)","pick · interactive mode",["pqPickCenter24","pqSurfaceSelectionCell24","pqSelectChart16"]],
+ ["Dotted square marquee (khaki)","screen-space region",["pqSurfaceSelectionCell24","pqZoomToSelection24","pqSelectBlock24"]],
+ ["Dotted polygon marquee (deep green)","polygon region",["pqPolygonSelectSurfaceCell24","pqPolygonSelectSurfacePoint24"]],
+ ["Green triangle","a cell",["pqSurfaceSelectionCell24","pqPolygonSelectSurfaceCell24"]],
+ ["Red dots","points",["pqSurfaceSelectionPoint24","pqFrustumSelectionPoint24","pqPolygonSelectSurfacePoint24"]],
+ ["Green 3D box","through, by depth (frustum)",["pqFrustumSelectionCell24","pqFrustumSelectionPoint24"]],
+ ["Circular arrow + yellow dot","centre of rotation",["pqShowCenterAxes24","pqResetCenter24","pqPickCenter24"]],
+ ["Camera + red ↶ / green ↷","camera history",["pqUndoCamera24","pqRedoCamera24"]],
+ ["Bevelled square + two arrows","look along an axis",["pqXPlus24","pqYMinus24","pqZPlus24"]],
+ ["Four arrows out of a frame","fit / reset",["pqResetCamera24"]]];
+document.querySelector("#motifTable tbody").innerHTML=MOT.map(([m,s,ics])=>`<tr><td>${m}</td><td>${s}</td><td class="ic">${ics.map(i=>`<img src="${IC(i)}" alt="${i}" title="${i}">`).join("")}</td></tr>`).join("");
+
+/* ---------- 07 palette (evidence/paraview/icon-palette.json) ---------- */
+const FAM=[["green",1407,"#1b3d0e","#6fbd44","#b1dd9c","#8cc641","act · Z axis"],["neutral",1241,"#6f6f58","#6f7059","#e8e7e3","#8d8c79","structure · outlines"],
+ ["yellow",467,"#766d55","#ac9a56","#ffc611","#d6ad25","centre · Y axis"],["red",366,"#a9694b","#f26d51","#ff3300","#ee3823","points · undo · X axis"],
+ ["olive",226,"#555542","#757354","#737c54","#717556","labels · warm outline"],["black",106,"#000000","#000000","#0d0d0a","#171813","glyphs (D, cursor)"],["blue",17,"#182439","#43516b","#98a7c3","#364a6d","eye only"]];
+const tot=FAM.reduce((a,f)=>a+f[1],0);
+document.getElementById("fams").innerHTML=FAM.map(([n,c,d,m,l,t,role])=>`<div class="fam"><div><div style="font-weight:600">${n}</div><div class="tag">${(100*c/tot).toFixed(1)}% · ${role}</div><div class="bar"><i style="width:${(100*c/tot).toFixed(1)}%"></i></div></div><div class="chips">${[[d,"dark 5%"],[m,"mid 50%"],[l,"light 95%"],[t,"frequent"]].map(([h,k])=>`<div class="chip"><i style="background:${h}"></i><span>${h}<br>${k}</span></div>`).join("")}</div></div>`).join("");
+document.getElementById("chrome").innerHTML=[["#efefef","window"],["#c7c7c7","row rule"],["#0000ff","active view"],["#030329","render bg top"],["#51566d","render bg bottom"]].map(([h,k])=>`<div class="chip"><i style="background:${h}"></i><span>${h}<br>${k}</span></div>`).join("");
+})();
+</script>
+</body>
+</html>

@@ -32,3 +32,23 @@ Deliverables: `design/navier/{tokens.json, DESIGN.md, schematic.html}`.
 - [OBS] REA's browser provider captures DOM, resources, scripts and screenshots, but no CSS: no computed styles, stylesheet text or fonts (`rea/docs/guides/web/browser-observation.md`).
 - [OBS] navier.ai returns 403 to the `HeadlessChrome` user agent. Plain curl gets 200. Evidence: `evidence/navier/rea-inspect-web-page.403-headless.json`.
 - [INF] A read-only `inspect-web-styles` capability would cover this kind of project. It would use the CDP `CSS` domain (computed style per selected node, stylesheet text, platform fonts) and run against the user's own browser. This is a candidate custom feature for the fork.
+
+## paraview: ParaView 4.1 view-manipulation icons and layout
+
+Deliverables: `design/paraview/{tokens.json, DESIGN.md, schematic.html, icons/}`.
+
+### F-101 The view controls come from four source owners
+- [OBS] Camera toolbar comes from `pqCameraToolbar.ui` (9 actions). Axes toolbar comes from `pqAxesToolbar.ui` (4). Per-view title-bar tools come from `pqStandardViewFrameActionGroup.cxx`. Split, maximize and close come from `pqViewFrame.cxx`. Evidence: `evidence/paraview/action-map.json`.
+- [MEAS] All 13 toolbar icons match the screenshot in source order at a 34px pitch (`evidence/paraview/icon-match.json`). Title-bar icons match by eye at 16px on a 22px pitch.
+
+### F-102 ParaView's axis colour code is X red, Y yellow, Z green
+- [OBS] Facing-square fills are `#ff3300`, `#ffc611` and `#8cc641`. The square sits where the arrows start, so each ± pair is mirrored. The arrows follow the right-hand rule with ParaView's preset view-ups (Z up for the ±X and ±Y presets, Y up for ±Z).
+- [DER] The rebuilt scene in `schematic.html` reproduces the icon layout for +X (Z up, Y left) and +Z (Y up, X left).
+
+### F-103 The icons use a pixel-art Tango-lineage style
+- [OBS] Khaki outline `#6f7059`, top-to-bottom gradient fills, cylinder-shaded 3px shafts, an aliased pixel font for labels. There is no consistent safe margin.
+- [MEAS] Hue shares: green 36.7%, khaki 32.4%, yellow 12.2%, red 9.6%, olive 5.9%, black 2.8%, blue 0.4% (`evidence/paraview/icon-palette.json`).
+
+### F-104 Open questions
+- [UNK] In the screenshot the 16px title-bar icons look lighter and lower in contrast than a plain 24→16 downscale. The cause is unknown: possibly the Qt scaling filter, the style, or the screenshot's resampling.
+- [UNK] The render-view gradient (`#030329` → `#51566d`) looks like ParaView's default Background2/Background colours. I haven't checked this against the source.

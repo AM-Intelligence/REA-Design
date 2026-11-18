@@ -1,0 +1,226 @@
+{
+ "pqResetCamera24": [
+  16.85,
+  [
+   533,
+   101
+  ]
+ ],
+ "pqZoomToData24": [
+  13.96,
+  [
+   567,
+   101
+  ]
+ ],
+ "pqZoomToSelection24": [
+  5.36,
+  [
+   567,
+   101
+  ]
+ ],
+ "pqXPlus24": [
+  9.48,
+  [
+   635,
+   101
+  ]
+ ],
+ "pqXMinus24": [
+  8.96,
+  [
+   669,
+   101
+  ]
+ ],
+ "pqYPlus24": [
+  8.98,
+  [
+   703,
+   101
+  ]
+ ],
+ "pqYMinus24": [
+  8.53,
+  [
+   737,
+   101
+  ]
+ ],
+ "pqZPlus24": [
+  9.54,
+  [
+   771,
+   101
+  ]
+ ],
+ "pqZMinus24": [
+  9.02,
+  [
+   805,
+   101
+  ]
+ ],
+ "pqShowOrientationAxes24": [
+  7.88,
+  [
+   854,
+   101
+  ]
+ ],
+ "pqShowCenterAxes24": [
+  9.54,
+  [
+   888,
+   101
+  ]
+ ],
+ "pqResetCenter24": [
+  15.48,
+  [
+   889,
+   101
+  ]
+ ],
+ "pqPickCenter24": [
+  10.75,
+  [
+   956,
+   101
+  ]
+ ],
+ "pqUndoCamera24": [
+  37.24,
+  [
+   318,
+   162
+  ]
+ ],
+ "pqRedoCamera24": [
+  32.37,
+  [
+   385,
+   163
+  ]
+ ],
+ "pqEditCamera16": [
+  50.24,
+  [
+   385,
+   163
+  ]
+ ],
+ "pqSurfaceSelectionCell24": [
+  25.86,
+  [
+   381,
+   160
+  ]
+ ],
+ "pqSurfaceSelectionPoint24": [
+  22.77,
+  [
+   382,
+   159
+  ]
+ ],
+ "pqFrustumSelectionCell24": [
+  30.32,
+  [
+   381,
+   163
+  ]
+ ],
+ "pqFrustumSelectionPoint24": [
+  23.92,
+  [
+   385,
+   162
+  ]
+ ],
+ "pqPolygonSelectSurfaceCell24": [
+  33.69,
+  [
+   385,
+   162
+  ]
+ ],
+ "pqPolygonSelectSurfacePoint24": [
+  37.37,
+  [
+   385,
+   162
+  ]
+ ],
+ "pqSelectBlock24": [
+  15.4,
+  [
+   382,
+   162
+  ]
+ ],
+ "pqSplitViewV12@L": [
+  34.38,
+  [
+   789,
+   164
+  ]
+ ],
+ "pqSplitViewV12@R": [
+  34.34,
+  [
+   1331,
+   164
+  ]
+ ],
+ "pqSplitViewH12@L": [
+  34.5,
+  [
+   767,
+   164
+  ]
+ ],
+ "pqSplitViewH12@R": [
+  34.48,
+  [
+   1309,
+   164
+  ]
+ ],
+ "pqSelectChartToggle16": [
+  37.25,
+  [
+   860,
+   162
+  ]
+ ],
+ "pqSelectChartMinus16": [
+  30.39,
+  [
+   883,
+   163
+  ]
+ ],
+ "pqSelectChartPlus16": [
+  32.56,
+  [
+   860,
+   163
+  ]
+ ],
+ "pqSelectChartPolygon16": [
+  39.1,
+  [
+   928,
+   162
+  ]
+ ],
+ "pqSelectChart16": [
+  25.31,
+  [
+   858,
+   161
+  ]
+ ]
+}

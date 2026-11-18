@@ -1,0 +1,220 @@
+{
+ "source": "ParaView v4.1.0 (screenshot build 4.1.0-612-g5347e18)",
+ "camera_toolbar": {
+  "file": "Qt/ApplicationComponents/Resources/UI/pqCameraToolbar.ui",
+  "icon_px": 24,
+  "pitch_px_measured": 34,
+  "actions": [
+   [
+    "actionResetCamera",
+    "pqResetCamera24",
+    "Reset",
+    534
+   ],
+   [
+    "actionZoomToData",
+    "pqZoomToData24",
+    "Zoom To Data",
+    568
+   ],
+   [
+    "actionZoomToBox",
+    "pqZoomToSelection24",
+    "Zoom to Box",
+    602
+   ],
+   [
+    "actionPositiveX",
+    "pqXPlus24",
+    "Set view direction to +X",
+    636
+   ],
+   [
+    "actionNegativeX",
+    "pqXMinus24",
+    "Set view direction to -X",
+    670
+   ],
+   [
+    "actionPositiveY",
+    "pqYPlus24",
+    "Set view direction to +Y",
+    704
+   ],
+   [
+    "actionNegativeY",
+    "pqYMinus24",
+    "Set view direction to -Y",
+    738
+   ],
+   [
+    "actionPositiveZ",
+    "pqZPlus24",
+    "Set view direction to +Z",
+    772
+   ],
+   [
+    "actionNegativeZ",
+    "pqZMinus24",
+    "Set view direction to -Z",
+    806
+   ]
+  ]
+ },
+ "axes_toolbar": {
+  "file": "Qt/ApplicationComponents/Resources/UI/pqAxesToolbar.ui",
+  "icon_px": 24,
+  "actions": [
+   [
+    "actionShowOrientationAxes",
+    "pqShowOrientationAxes24",
+    "Show Orientation Axes",
+    857
+   ],
+   [
+    "actionShowCenterAxes",
+    "pqShowCenterAxes24",
+    "Show Center",
+    889
+   ],
+   [
+    "actionResetCenter",
+    "pqResetCenter24",
+    "Reset Center (disabled in screenshot)",
+    922
+   ],
+   [
+    "actionPickCenter",
+    "pqPickCenter24",
+    "Pick Center",
+    956
+   ]
+  ]
+ },
+ "render_view_titlebar": {
+  "file": "Qt/ApplicationComponents/pqStandardViewFrameActionGroup.cxx",
+  "icon_px": 16,
+  "pitch_px_measured": 22,
+  "actions": [
+   [
+    "BackButton",
+    "pqUndoCamera24",
+    "Camera Undo"
+   ],
+   [
+    "ForwardButton",
+    "pqRedoCamera24",
+    "Camera Redo (disabled)"
+   ],
+   [
+    "interactionMode",
+    "text:3D",
+    "toggle 3D/2D"
+   ],
+   [
+    "cameraAction",
+    "pqEditCamera16",
+    "Adjust Camera"
+   ],
+   [
+    "actionSelectionMode",
+    "pqSurfaceSelectionCell24",
+    "Select Cells On (s)"
+   ],
+   [
+    "actionSelectSurfacePoints",
+    "pqSurfaceSelectionPoint24",
+    "Select Points On (d)"
+   ],
+   [
+    "actionSelect_Frustum",
+    "pqFrustumSelectionCell24",
+    "Select Cells Through (f)"
+   ],
+   [
+    "actionSelectFrustumPoints",
+    "pqFrustumSelectionPoint24",
+    "Select Points Through (g)"
+   ],
+   [
+    "actionSelectionPolygonCells",
+    "pqPolygonSelectSurfaceCell24",
+    "Select Cells With Polygon"
+   ],
+   [
+    "actionSelectionPolygonPoints",
+    "pqPolygonSelectSurfacePoint24",
+    "Select Points With Polygon"
+   ],
+   [
+    "actionSelect_Block",
+    "pqSelectBlock24",
+    "Select Block (b) (disabled)"
+   ]
+  ]
+ },
+ "chart_view_titlebar": {
+  "icon_px": 16,
+  "actions": [
+   [
+    "toggle",
+    "pqSelectChartToggle16"
+   ],
+   [
+    "minus",
+    "pqSelectChartMinus16"
+   ],
+   [
+    "plus",
+    "pqSelectChartPlus16"
+   ],
+   [
+    "polygon",
+    "pqSelectChartPolygon16",
+    "Polygon Selection (d)"
+   ],
+   [
+    "rectangle",
+    "pqSelectChart16",
+    "Rectangle Selection (s)"
+   ]
+  ]
+ },
+ "view_frame_buttons": {
+  "file": "Qt/Components/pqViewFrame.cxx",
+  "icon_px": "12 (split) / style pixmap (max, close)",
+  "order_on_screen": [
+   "SplitHorizontal pqSplitViewH12",
+   "SplitVertical pqSplitViewV12",
+   "Maximize SP_TitleBarMaxButton",
+   "Close SP_TitleBarCloseButton"
+  ],
+  "active_border": {
+   "pen_width": 2,
+   "color": "QColor(\"blue\") = #0000ff",
+   "measured_x": [
+    312,
+    313
+   ]
+  }
+ },
+ "chrome_measured": {
+  "background": "#efefef",
+  "toolbar_row_height": 38,
+  "toolbar_rows_y": [
+   [
+    55,
+    92
+   ],
+   [
+    94,
+    131
+   ]
+  ],
+  "separator_rows_y": [
+   54,
+   93,
+   132
+  ]
+ }
+}

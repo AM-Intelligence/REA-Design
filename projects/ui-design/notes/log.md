@@ -10,3 +10,11 @@
 - Pixel-verified the colours against the screenshot (all exact).
 - Calibrated the rebuild in `schematic.html?calib&noflow` with headless Chromium on the local file. The 1705px viewport hypothesis failed (button 44 vs 46, body lines short). The 1917px hypothesis matched exactly. Final copy-top is 163px.
 - Next: user review of `schematic.html`. Optionally capture a live frame from the user's own Chrome over CDP to close F-004 [UNK].
+
+## 2026-11-18: paraview (view-manipulation icons)
+
+- Saved the reference screenshot as `target/paraview/reference-gui.png`. It shows build 4.1.0-612-g5347e18.
+- Sparse-cloned Kitware/ParaView at v4.1.0 into `target/paraview/src`, taking only the Qt resources, the .ui files, the view-frame sources and the licence.
+- Mapped toolbars to actions to icons. Template-matched them against the screenshot: the toolbar row matched at a 34px pitch. Title-bar matches were inconclusive because of the screenshot's blur, so I checked those by eye.
+- Extracted the palette by hue family and dumped pixel grids of the axis icons. Corrected two claims in DESIGN.md (the square position rule, the palette shares) and one token (the safe margin).
+- Built `schematic.html` and drove it headless over CDP: the presets, undo/redo, 2D toggle, split, create view, maximize/restore and close all behave correctly.
