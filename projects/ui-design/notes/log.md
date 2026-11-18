@@ -18,3 +18,10 @@
 - Mapped toolbars to actions to icons. Template-matched them against the screenshot: the toolbar row matched at a 34px pitch. Title-bar matches were inconclusive because of the screenshot's blur, so I checked those by eye.
 - Extracted the palette by hue family and dumped pixel grids of the axis icons. Corrected two claims in DESIGN.md (the square position rule, the palette shares) and one token (the safe margin).
 - Built `schematic.html` and drove it headless over CDP: the presets, undo/redo, 2D toggle, split, create view, maximize/restore and close all behave correctly.
+
+## 2026-11-18: solidworks (top bar)
+
+- Saved the reference as `target/solidworks/reference-ui.png`: 2409×1392, a video frame.
+- Measured the row bands, rules, separators and tab dividers, and segmented the icons and labels with connected components. Derived the font size from Segoe UI's metrics, read from `/mnt/c/Windows/Fonts/segoeui.ttf`.
+- Built `schematic.html` on a 2409×232 stage. The icons are crops of the reference (CSS backgrounds pointing at `target/`) and the text is live Segoe UI. Calibrated headless (the window must be at least 320px tall: headless window size includes about 87px of browser chrome). Labels land within ±1px.
+- The verification pass corrected the heads-up toolbar labels, tab padding, measured colours, and the boss/cut colour claim.

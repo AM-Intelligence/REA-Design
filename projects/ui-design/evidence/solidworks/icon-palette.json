@@ -1,0 +1,381 @@
+{
+ "families": {
+  "blue": {
+   "n": 4882,
+   "p05": "#314d61",
+   "p25": "#346b83",
+   "p50": "#59889f",
+   "p75": "#76afbc",
+   "p95": "#8dc1dd"
+  },
+  "neutral-dark": {
+   "n": 1585,
+   "p05": "#494a47",
+   "p25": "#686b68",
+   "p50": "#72787d",
+   "p75": "#8b8e8b",
+   "p95": "#929697"
+  },
+  "neutral-light": {
+   "n": 7030,
+   "p05": "#a0a09b",
+   "p25": "#9bbbb7",
+   "p50": "#d9d9d9",
+   "p75": "#c4e0e9",
+   "p95": "#e6ecfc"
+  },
+  "other": {
+   "n": 787,
+   "p05": "#5b471e",
+   "p25": "#6d858f",
+   "p50": "#8ba5ae",
+   "p75": "#9ab3c6",
+   "p95": "#b4d1ee"
+  }
+ },
+ "per_icon": {
+  "Extruded Boss": {
+   "blue": 0.46,
+   "neutral-dark": 0.11,
+   "neutral-light": 0.42,
+   "other": 0.02
+  },
+  "Revolved Boss": {
+   "blue": 0.7,
+   "neutral-dark": 0.0,
+   "neutral-light": 0.23,
+   "other": 0.07
+  },
+  "Swept Boss": {
+   "blue": 0.76,
+   "neutral-light": 0.18,
+   "other": 0.06
+  },
+  "Lofted Boss": {
+   "blue": 0.69,
+   "neutral-dark": 0.03,
+   "neutral-light": 0.24,
+   "other": 0.04
+  },
+  "Boundary Boss": {
+   "neutral-dark": 0.16,
+   "neutral-light": 0.84
+  },
+  "Extruded Cut": {
+   "blue": 0.13,
+   "neutral-dark": 0.2,
+   "neutral-light": 0.64,
+   "other": 0.03
+  },
+  "Hole Wizard": {
+   "blue": 0.11,
+   "neutral-dark": 0.19,
+   "neutral-light": 0.52,
+   "other": 0.18
+  },
+  "Revolved Cut": {
+   "blue": 0.39,
+   "neutral-dark": 0.12,
+   "neutral-light": 0.44,
+   "other": 0.04
+  },
+  "Swept Cut": {
+   "blue": 0.3,
+   "neutral-dark": 0.12,
+   "neutral-light": 0.54,
+   "other": 0.04
+  },
+  "Fillet": {
+   "blue": 0.27,
+   "neutral-dark": 0.11,
+   "neutral-light": 0.58,
+   "other": 0.04
+  },
+  "Linear Pattern": {
+   "blue": 0.18,
+   "neutral-dark": 0.24,
+   "neutral-light": 0.55,
+   "other": 0.04
+  },
+  "Rib": {
+   "blue": 0.27,
+   "neutral-dark": 0.1,
+   "neutral-light": 0.58,
+   "other": 0.05
+  },
+  "Draft": {
+   "blue": 0.71,
+   "neutral-dark": 0.02,
+   "neutral-light": 0.21,
+   "other": 0.06
+  },
+  "Shell": {
+   "blue": 0.43,
+   "neutral-dark": 0.11,
+   "neutral-light": 0.41,
+   "other": 0.05
+  },
+  "Wrap": {
+   "blue": 0.38,
+   "neutral-dark": 0.11,
+   "neutral-light": 0.43,
+   "other": 0.08
+  },
+  "Intersect": {
+   "blue": 0.35,
+   "neutral-dark": 0.11,
+   "neutral-light": 0.46,
+   "other": 0.08
+  },
+  "Mirror": {
+   "blue": 0.33,
+   "neutral-dark": 0.14,
+   "neutral-light": 0.47,
+   "other": 0.05
+  },
+  "Ref Geometry": {
+   "blue": 0.65,
+   "neutral-dark": 0.0,
+   "neutral-light": 0.27,
+   "other": 0.08
+  },
+  "Curves": {
+   "blue": 0.15,
+   "neutral-dark": 0.01,
+   "neutral-light": 0.58,
+   "other": 0.26
+  },
+  "Move/Copy": {
+   "blue": 0.3,
+   "neutral-dark": 0.12,
+   "neutral-light": 0.52,
+   "other": 0.05
+  },
+  "Fastening": {
+   "blue": 0.48,
+   "neutral-dark": 0.09,
+   "neutral-light": 0.38,
+   "other": 0.04
+  },
+  "Split": {
+   "blue": 0.39,
+   "neutral-dark": 0.09,
+   "neutral-light": 0.47,
+   "other": 0.06
+  },
+  "Home": {
+   "blue": 0.24,
+   "neutral-dark": 0.16,
+   "neutral-light": 0.56,
+   "other": 0.04
+  },
+  "New": {
+   "neutral-dark": 0.12,
+   "neutral-light": 0.88
+  },
+  "Open": {
+   "blue": 0.17,
+   "neutral-dark": 0.15,
+   "neutral-light": 0.64,
+   "other": 0.04
+  },
+  "Save": {
+   "blue": 0.37,
+   "neutral-dark": 0.13,
+   "neutral-light": 0.44,
+   "other": 0.06
+  },
+  "Options": {
+   "neutral-dark": 0.15,
+   "neutral-light": 0.85
+  },
+  "Undo": {
+   "blue": 0.65,
+   "neutral-dark": 0.0,
+   "neutral-light": 0.28,
+   "other": 0.07
+  },
+  "Select": {
+   "blue": 0.17,
+   "neutral-dark": 0.15,
+   "neutral-light": 0.64,
+   "other": 0.04
+  }
+ },
+ "boxes": {
+  "Extruded Boss": [
+   31,
+   56,
+   28,
+   28
+  ],
+  "Revolved Boss": [
+   114,
+   56,
+   26,
+   28
+  ],
+  "Swept Boss": [
+   169,
+   55,
+   30,
+   26
+  ],
+  "Lofted Boss": [
+   171,
+   90,
+   30,
+   28
+  ],
+  "Boundary Boss": [
+   169,
+   126,
+   32,
+   28
+  ],
+  "Extruded Cut": [
+   387,
+   56,
+   25,
+   28
+  ],
+  "Hole Wizard": [
+   448,
+   55,
+   32,
+   28
+  ],
+  "Revolved Cut": [
+   518,
+   56,
+   26,
+   25
+  ],
+  "Swept Cut": [
+   573,
+   55,
+   25,
+   29
+  ],
+  "Fillet": [
+   724,
+   56,
+   26,
+   28
+  ],
+  "Linear Pattern": [
+   778,
+   57,
+   23,
+   27
+  ],
+  "Rib": [
+   825,
+   55,
+   27,
+   26
+  ],
+  "Draft": [
+   823,
+   90,
+   30,
+   28
+  ],
+  "Shell": [
+   823,
+   126,
+   30,
+   28
+  ],
+  "Wrap": [
+   907,
+   55,
+   28,
+   28
+  ],
+  "Intersect": [
+   905,
+   90,
+   30,
+   28
+  ],
+  "Mirror": [
+   905,
+   126,
+   30,
+   28
+  ],
+  "Ref Geometry": [
+   1042,
+   56,
+   27,
+   26
+  ],
+  "Curves": [
+   1110,
+   56,
+   28,
+   28
+  ],
+  "Move/Copy": [
+   1271,
+   56,
+   29,
+   27
+  ],
+  "Fastening": [
+   1430,
+   57,
+   28,
+   25
+  ],
+  "Split": [
+   1491,
+   56,
+   24,
+   27
+  ],
+  "Home": [
+   639,
+   10,
+   28,
+   27
+  ],
+  "New": [
+   684,
+   8,
+   24,
+   29
+  ],
+  "Open": [
+   739,
+   10,
+   33,
+   25
+  ],
+  "Save": [
+   798,
+   8,
+   29,
+   29
+  ],
+  "Options": [
+   901,
+   10,
+   28,
+   27
+  ],
+  "Undo": [
+   963,
+   14,
+   22,
+   19
+  ],
+  "Select": [
+   1080,
+   8,
+   25,
+   30
+  ]
+ }
+}

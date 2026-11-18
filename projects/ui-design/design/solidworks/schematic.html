@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolidWorks Top Bar</title>
+<style>
+@font-face{font-family:"SW UI";src:local("Segoe UI"),local("SegoeUI"),url("file:///mnt/c/Windows/Fonts/segoeui.ttf") format("truetype");font-weight:400}
+@font-face{font-family:"SW UI";src:local("Segoe UI Bold"),local("SegoeUI-Bold"),url("file:///mnt/c/Windows/Fonts/segoeuib.ttf") format("truetype");font-weight:700}
+:root{
+  --page:#f4f4f2; --card:#fff; --ink:#1c1c1c; --ink-2:#555; --ink-3:#7d7d7d; --rule:#dcdcd8; --rule-2:#c8c8c3; --accent:#2b6cb0;
+  /* extracted (tokens.json, MEAS) */
+  --sw-bar:#f7f7f7; --sw-rule-top:#c2c2c2; --sw-rule-cm:#959396; --sw-sep:#e2e0e2; --sw-sep-dark:#d0cdce;
+  --sw-tab:#d0d0d0; --sw-tab-active:#f7f7f7; --sw-tab-sep:#a7a6a7; --sw-text:#000; --sw-disabled:#b5b8b5;
+  --sw-blue-l:#8dc1dd; --sw-blue:#59889f; --sw-blue-d:#314d61; --sw-outline:#494a47; --sw-red:#b83b37; --sw-avatar:#128cec;
+  --sw-font:"SW UI","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,Consolas,"Cascadia Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#151514;--card:#1e1e1d;--ink:#ececE8;--ink-2:#b5b5ae;--ink-3:#8b8b85;--rule:#33332f;--rule-2:#45453f;--accent:#7fb0ff}}
+:root[data-theme="dark"]{--page:#151514;--card:#1e1e1d;--ink:#ececE8;--ink-2:#b5b5ae;--ink-3:#8b8b85;--rule:#33332f;--rule-2:#45453f;--accent:#7fb0ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:40px 16px 100px}
+@media (min-width:700px){.wrap{padding:56px 32px 120px}}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:650;max-width:24ch}
+.lede{color:var(--ink-2);max-width:80ch;margin:14px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font:12px var(--mono);color:var(--ink-3)}
+.legend b{color:var(--ink)}
+section{margin-top:64px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:1px solid var(--rule-2);padding-top:18px;margin-bottom:18px}
+.sh h2{margin:0;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.015em;font-weight:620}
+.sh .n{font:12px var(--mono);color:var(--ink-3)}
+.note{color:var(--ink-2);max-width:84ch;margin:0 0 16px;font-size:14px}
+.note b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.cap{font:12px/1.5 var(--mono);color:var(--ink-3);margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule-2);border-radius:4px;overflow:hidden}
+.seg button{font:500 13px system-ui,sans-serif;background:transparent;color:var(--ink-2);border:0;padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.ctl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.ctl output{font:12px var(--mono);min-width:36px;color:var(--ink)}
+
+/* ---- stage: the top bar at screenshot pixels (2409 × 232) ---- */
+.stage-wrap{position:relative;width:100%;overflow:hidden;border:1px solid var(--rule-2);background:var(--sw-bar)}
+.stage{position:absolute;left:0;top:0;width:2409px;height:232px;transform-origin:0 0;background:var(--sw-bar);overflow:hidden;font-family:var(--sw-font);color:var(--sw-text);color-scheme:light}
+.stage *{position:absolute}
+.stage .ic{background-image:url("../../target/solidworks/reference-ui.png");background-repeat:no-repeat}
+.stage .tx{white-space:nowrap;font-size:16.2px;line-height:21.5px;font-weight:400}
+.stage .tx.c{transform:translateX(-50%);text-align:center}
+.stage .tx.b{font-weight:700}
+.stage .tx.dis{color:var(--sw-disabled)}
+.stage .ref{left:0;top:0;width:2409px;height:232px;opacity:0;pointer-events:none;background:url("../../target/solidworks/reference-ui.png") 0 0 no-repeat}
+.stage[data-view="reference"] .ref{opacity:1}
+.stage[data-view="overlay"] .ref{opacity:var(--ref-op,.5)}
+.stage[data-view="difference"] .ref{opacity:1;mix-blend-mode:difference}
+.stage .hot{outline:1px dashed transparent;cursor:help;z-index:3}
+.stage.annot .hot{outline-color:#e0313199;background:#e0313108}
+.stage.annot .hot.grp{outline:2px solid #2b6cb099;background:#2b6cb00a}
+.stage.annot .hot.zone{outline:2px solid #2f9e44aa;background:transparent}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#1c1c1c;color:#fff;font:12px/1.45 var(--mono);padding:6px 9px;border-radius:4px;max-width:340px;opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+
+/* anatomy */
+.anat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.anat .card h3{margin:0 0 4px;font-size:15px}
+.anat .card p{margin:0 0 12px;font-size:13px;color:var(--ink-2)}
+.anat svg{width:100%;height:auto;display:block}
+.dimt{font:11px var(--mono);fill:var(--ink-3)}
+.dl{stroke:var(--ink-3);stroke-width:1}
+
+/* palette */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{width:118px;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
+.chip i{display:block;height:42px}
+.chip span{display:block;font:11px/1.4 var(--mono);padding:5px 7px;color:var(--ink-2)}
+.ramp{display:grid;grid-template-columns:repeat(5,1fr);height:56px;border-radius:4px;overflow:hidden;border:1px solid var(--rule)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:14px;background:var(--rule);border-radius:3px;overflow:hidden;display:flex}
+.bar .t i{display:block;height:100%}
+.bar .v{font:12px var(--mono);color:var(--ink-3);text-align:right}
+.iconrow{display:flex;flex-wrap:wrap;gap:12px}
+.iconrow figure{margin:0;text-align:center;font:11px var(--mono);color:var(--ink-3)}
+.iconrow .crop{width:96px;height:96px;background-image:url("../../target/solidworks/reference-ui.png");background-repeat:no-repeat;image-rendering:pixelated;border:1px solid var(--rule);border-radius:4px;background-color:#f7f7f7}
+table.spec{width:100%;border-collapse:collapse;font-size:13.5px}
+.spec th,.spec td{border-top:1px solid var(--rule);padding:9px 8px;text-align:left;vertical-align:top}
+.spec th{font:600 11.5px var(--mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.spec td.s{font-family:var(--sw-font)}
+.scroll-x{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">ui-design / solidworks / top bar</p>
+  <h1>SolidWorks: top-bar icons and layout</h1>
+  <p class="lede">The title/menu row, the CommandManager (Features tab), its tab strip and the heads-up view toolbar, rebuilt at the screenshot’s own pixel geometry. SolidWorks is closed source, so every value is <b>measured</b> from the screenshot (MEAS) or <b>derived</b> from those measurements (DER), never read from source. The icons are crops of your screenshot, which load only from this workspace’s <code>target/</code> folder. Labels are live Segoe UI text, so the overlay tests the measured type and positions.</p>
+  <div class="legend"><span><b>MEAS</b> measured on the screenshot</span><span><b>DER</b> derived</span><span><b>INF</b> interpretation</span><span>Icon art © Dassault Systèmes: study crops only</span></div>
+
+  <section id="stage">
+    <div class="sh"><h2>Top bar rebuild vs reference</h2><span class="n">01</span></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="rebuild" aria-pressed="true">Rebuild</button><button data-view="reference" aria-pressed="false">Reference</button><button data-view="overlay" aria-pressed="false">Overlay</button><button data-view="difference" aria-pressed="false">Difference</button>
+      </div>
+      <label class="ctl">Opacity <input id="op" type="range" min="0" max="1" step=".05" value=".5"><output id="opv">0.50</output></label>
+      <label class="ctl"><input type="checkbox" id="annot"> Show zones, groups and buttons</label>
+    </div>
+    <div class="stage-wrap" id="sw"><div class="stage" id="st" data-view="rebuild"><div class="ref"></div></div></div>
+    <p class="cap">Hover any element with “Show zones” on to read its measured box. In Difference view, text and rules that line up turn black. The rebuild needs Segoe UI, which Windows provides; elsewhere it falls back to the WSL font file or a system font.</p>
+  </section>
+
+  <section id="anatomy">
+    <div class="sh"><h2>Layout anatomy</h2><span class="n">02</span></div>
+    <div class="anat" id="anatGrid"></div>
+  </section>
+
+  <section id="semantics">
+    <div class="sh"><h2>Icon language</h2><span class="n">03</span></div>
+    <p class="note"><b>Steel blue tends to mark the feature, white the part.</b> Most boss icons draw the added material in blue on a white base. Most cut icons draw a white solid with a blue cavity. It’s a tendency, not a rule: Boundary Boss has no blue at all, and Revolved Cut (39%) is close to Extruded Boss (46%). Pattern, mirror and move icons show the blue “instance” beside a white original. Context and file icons (home, new, open, options) are white or gray with little or no blue. Other colours appear only where they mean something specific: the Hole Wizard’s orange wand, the traffic-light Rebuild, the multicolour appearance ball, the black arrows of Move/Copy.</p>
+    <div class="card"><div class="bars" id="bars"></div><p class="cap">Share of pixels in each icon that are steel blue (hue 180–225°, saturation > 0.25). Bosses average 52% blue against 23% for cuts, but the ranges overlap.</p></div>
+    <h3 style="font-size:15px;margin:26px 0 10px">Specimens (4× crops)</h3>
+    <div class="iconrow" id="crops"></div>
+  </section>
+
+  <section id="palette">
+    <div class="sh"><h2>Palette</h2><span class="n">04</span></div>
+    <p class="note">Colours are medians, because the screenshot is a compressed video frame: neutrals pick up faint tints, and saturated colours (logo red, icon blue) read slightly duller than the real UI. Use them as close approximations, not brand values.</p>
+    <h3 style="font-size:15px;margin:0 0 10px">Icon blue ramp (brightness percentiles 95 → 5)</h3>
+    <div class="ramp"><i style="background:#8dc1dd"></i><i style="background:#76afbc"></i><i style="background:#59889f"></i><i style="background:#346b83"></i><i style="background:#314d61"></i></div>
+    <p class="cap">#8dc1dd · #76afbc · #59889f · #346b83 · #314d61. Hue ≈199°, saturation ≈0.43.</p>
+    <h3 style="font-size:15px;margin:22px 0 10px">Chrome and text</h3>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section id="type">
+    <div class="sh"><h2>Type</h2><span class="n">05</span></div>
+    <div class="card scroll-x"><table class="spec" style="min-width:640px"><thead><tr><th>Use</th><th>Sample</th><th>Spec</th></tr></thead><tbody id="typeRows"></tbody></table></div>
+  </section>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+"use strict";
+/* ---------- measured layout (evidence/solidworks/layout.json) ---------- */
+// icon crops: [x, y, w, h, label]
+const P = 2; // crop padding
+const ICONS = [
+  // title row
+  [2,5,30,33,"3DS logo mark"],[38,16,118,19,"SOLIDWORKS wordmark"],[161,18,54,20,"“Design” suffix"],[573,14,19,20,"Pin menu"],
+  [639,10,28,27,"Home"],[684,8,24,29,"New"],[720,21,8,5,"New ▾"],[739,10,33,25,"Open"],[777,20,10,6,"Open ▾"],[798,8,29,29,"Save"],[837,20,8,6,"Save ▾"],
+  [865,8,15,29,"Rebuild"],[901,10,28,27,"Options"],[940,20,8,6,"Options ▾"],[963,14,22,19,"Undo"],[998,21,8,5,"Undo ▾"],[1022,15,21,17,"Redo (disabled)"],[1057,21,7,5,"Redo ▾"],[1080,8,25,30,"Select"],
+  [1817,14,20,19,"Command prompt glyph"],[2052,15,19,19,"Search"],[2080,20,8,6,"Search ▾"],[2112,9,29,30,"User avatar"],[2166,12,25,23,"Help"],[2223,30,16,3,"Minimize"],[2273,14,23,19,"Collapse"],[2325,14,23,21,"Restore"],[2380,15,17,16,"Close"],
+  // CommandManager
+  [31,56,28,28,"Extruded Boss/Base"],[114,56,26,28,"Revolved Boss/Base"],[169,55,30,26,"Swept Boss/Base"],[171,90,30,28,"Lofted Boss/Base"],[169,126,32,28,"Boundary Boss/Base"],
+  [387,56,25,28,"Extruded Cut"],[448,55,32,28,"Hole Wizard"],[461,145,10,4,"Hole Wizard ▾"],[518,56,26,25,"Revolved Cut"],[573,55,25,29,"Swept Cut"],[573,90,28,28,"Lofted Cut"],[571,126,30,28,"Boundary Cut"],
+  [724,56,26,28,"Fillet"],[734,145,9,4,"Fillet ▾"],[778,57,23,27,"Linear Pattern"],[786,145,8,4,"Linear Pattern ▾"],
+  [825,55,27,26,"Rib"],[823,90,30,28,"Draft"],[823,126,30,28,"Shell"],[907,55,28,28,"Wrap"],[905,90,30,28,"Intersect"],[905,126,30,28,"Mirror"],
+  [1042,56,27,26,"Reference Geometry"],[1052,145,8,5,"Reference Geometry ▾"],[1110,56,28,28,"Curves"],[1121,145,8,4,"Curves ▾"],
+  [1271,56,29,27,"Move/Copy Bodies"],[1356,57,24,26,"Combine (disabled)"],[1430,57,28,25,"Fastening Feature"],[1440,145,8,4,"Fastening Feature ▾"],[1491,56,24,27,"Split"],[2384,135,18,12,"Collapse CommandManager"],
+  // heads-up view toolbar + document window controls
+  [846,198,29,26,"Zoom to Fit"],[881,196,31,31,"Zoom to Area"],[918,197,29,27,"Previous View"],[952,197,31,30,"Section View"],[988,196,32,30,"View Orientation"],[1024,209,8,4,"▾"],
+  [1040,197,26,27,"Display Style"],[1074,209,9,4,"▾"],[1088,200,29,23,"Hide/Show Items"],[1124,209,8,4,"▾"],[1136,196,33,30,"Edit Appearance"],[1175,196,29,29,"Apply Scene"],[1209,208,11,5,"▾"],[1226,199,27,24,"View Settings"],[1260,209,8,7,"▾"],
+  [1652,169,20,22,"Doc: tile left"],[1688,168,20,23,"Doc: tile right"],[1726,186,17,4,"Doc: minimize"],[1758,170,23,20,"Doc: restore"],[1796,172,18,16,"Doc: close"],
+];
+// text: [x, baselineY, text, align ('l'|'c'), cls]
+const ASC = 1.0791, L = 21.5, FS = 16.2; // Segoe UI hhea ascent/em; line box; font size
+const half = (L - 1.3301 * FS) / 2;
+const TEXT = [
+  [261,31,"File"],[300,31,"Edit"],[341,31,"View"],[392,31,"Insert"],[446,31,"Tools"],[500,31,"Window"],
+  [1462,31,"Spline Bushing.SLDPRT","c"],
+  [45,102,"Extruded","c"],[45,123.5,"Boss/Base","c"],[127,102,"Revolved","c"],[127,123.5,"Boss/Base","c"],
+  [204,73,"Swept Boss/Base"],[204,109,"Lofted Boss/Base"],[204,145,"Boundary Boss/Base"],
+  [399,102,"Extruded","c"],[399,123.5,"Cut","c"],[465,102,"Hole","c"],[465,123.5,"Wizard","c"],[531,102,"Revolved","c"],[531,123.5,"Cut","c"],
+  [606,73,"Swept Cut"],[606,109,"Lofted Cut"],[606,145,"Boundary Cut"],
+  [738,102,"Fillet","c"],[790,102,"Linear","c"],[790,123.5,"Pattern","c"],
+  [859,73,"Rib"],[859,109,"Draft"],[859,145,"Shell"],[942,73,"Wrap"],[946,109,"Intersect"],[942,145,"Mirror"],
+  [1055,102,"Reference","c"],[1055,123.5,"Geometry","c"],[1124,102,"Curves","c"],[1196,102,"Instant3D","c"],
+  [1285,102,"Move/Copy","c"],[1285,123.5,"Bodies","c"],[1368,102,"Combine","c","dis"],[1444,102,"Fastening","c"],[1444,123.5,"Feature","c"],[1503,102,"Split","c"],
+  [1848,31,"Search Commands","l","ph"],
+];
+// tabs: [x0, x1, label, active]
+const TABS = [[0,83,"Features",1],[85,151,"Sketch"],[152,232,"Surfaces"],[234,336,"Weldments"],[337,418,"Evaluate"],[419,568,"MBD Dimensions"],[570,759,"SOLIDWORKS Add-Ins"],[761,984,"Command Predictor (Beta)"]];
+const SEPS = [[360,50,1,108,"var(--sw-sep-dark)"],[715,50,2,108],[1014,50,2,108],[1154,50,2,108],[1236,50,2,108],[601,4,2,40,"var(--sw-sep-dark)"]];
+// hot zones: [x,y,w,h,cls,label]
+const HOT = [
+  [0,0,2409,48,"zone","Title / menu row · 48 px · bg ≈#f7f7f7 · 1px rule #c2c2c2 below"],
+  [0,49,2409,110,"zone","CommandManager · 110 px · bg ≈#f7f7f7 · 1px rule #959396 below"],
+  [0,160,985,31,"zone","CommandManager tabs · 31 px · inactive #d0d0d0 · active = bar colour, bold"],
+  [840,192,430,38,"zone","Heads-up view toolbar · floats in the graphics area · ~30 px icons, 35–36 px pitch"],
+  [0,2,220,44,"grp","Brand: 3DS mark + SOLIDWORKS wordmark + product suffix (red ≈#b83b37 measured)"],
+  [252,6,345,36,"grp","Menus · 16.2 px Segoe UI · ~13–15 px gaps between items · pin at end"],
+  [632,2,478,44,"grp","Quick Access toolbar · ~28 px icons · 8×5 carets right of dropdown buttons"],
+  [1806,4,292,42,"grp","Search Commands · 288×38 box · prompt glyph · magnifier · ▾"],
+  [2100,2,309,44,"grp","Account · help · window controls · ~52 px pitch"],
+  [0,50,358,108,"grp","Boss/Base group · 2 large + one 3-row stack"],
+  [362,50,352,108,"grp","Cut group · 3 large (Hole Wizard is split) + one 3-row stack"],
+  [718,50,295,108,"grp","Fillet, pattern, features group · 2 large split + two 3-row stacks"],
+  [1017,50,136,108,"grp","Reference Geometry · Curves (both split buttons)"],
+  [1157,50,78,108,"grp","Instant3D toggle · icon obscured in the reference by a screen-recorder overlay (UNK)"],
+  [1239,50,290,108,"grp","Bodies group · Move/Copy · Combine (disabled) · Fastening ▾ · Split"],
+  [6,52,80,104,"","Large button · icon ~28 px centred over a 2-line centred label · baselines 102 / 123.5"],
+  [164,52,190,34,"","Stack button · ~28 px icon + left-aligned label · rows at 36 px pitch (baselines 73/109/145)"],
+  [440,52,52,104,"","Split button · large button + 10×4 caret centred at y≈145"],
+];
+
+/* ---------- build stage ---------- */
+const st = document.getElementById("st"), wrap = document.getElementById("sw"), ref = st.querySelector(".ref");
+const add = (cls, css, html = "") => { const d = document.createElement("div"); d.className = cls; Object.assign(d.style, css); d.innerHTML = html; st.insertBefore(d, ref); return d; };
+// rows + rules
+add("", { left: 0, top: "48px", width: "2409px", height: "1px", background: "var(--sw-rule-top)" });
+add("", { left: 0, top: "159px", width: "2409px", height: "1px", background: "var(--sw-rule-cm)" });
+add("", { left: "985px", top: "160px", width: "1424px", height: "72px", background: "linear-gradient(#dfdcdf,#e6e3e6)" }); // graphics area top
+add("", { left: 0, top: "191px", width: "985px", height: "41px", background: "linear-gradient(#e2e0e2,#e6e3e6)" });
+for (const [x0, x1, label, act] of TABS) {
+  add("", { left: x0 + "px", top: "160px", width: (x1 - x0) + "px", height: "31px", background: act ? "var(--sw-tab-active)" : "var(--sw-tab)", borderBottom: act ? "0" : "1px solid #949494" });
+  add("tx c" + (act ? " b" : ""), { left: (x0 + x1) / 2 + "px", top: (182 - half - ASC * FS) + "px" }, label);
+  add("", { left: x1 + "px", top: "161px", width: "1px", height: "30px", background: "var(--sw-tab-sep)" });
+}
+for (const [x, y, w, h, c] of SEPS) add("", { left: x + "px", top: y + "px", width: w + "px", height: h + "px", background: c || "var(--sw-sep)" });
+// search box
+add("", { left: "1808px", top: "6px", width: "288px", height: "38px", background: "#fefefe", border: "1px solid #e2e2e0" });
+for (const [x, y, w, h] of ICONS) add("ic", { left: (x - P) + "px", top: (y - P) + "px", width: (w + 2 * P) + "px", height: (h + 2 * P) + "px", backgroundPosition: `${-(x - P)}px ${-(y - P)}px` });
+for (const [x, by, t, al, cls] of TEXT) {
+  const d = add("tx" + (al === "c" ? " c" : "") + (cls === "dis" ? " dis" : ""), { left: x + "px", top: (by - half - ASC * FS) + "px" }, t);
+  if (cls === "ph") d.style.color = "#646665";
+}
+// Instant3D icon is hidden under a screen-recorder overlay in the reference: show an honest placeholder
+add("", { left: "1182px", top: "52px", width: "30px", height: "30px", border: "1.5px dashed #9a9a9a", borderRadius: "4px" }, '<span style="position:absolute;left:0;right:0;top:6px;text-align:center;font:10px/1 monospace;color:#888">?</span>');
+// hot zones
+const tip = document.getElementById("tip");
+for (const [x, y, w, h, cls, label] of HOT) {
+  const d = add("hot " + cls, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  d.dataset.tip = `${label}\nbox x${x} y${y} · ${w}×${h} px`;
+}
+for (const [x, y, w, h, label] of ICONS) {
+  const d = add("hot", { left: (x - P) + "px", top: (y - P) + "px", width: (w + 2 * P) + "px", height: (h + 2 * P) + "px" });
+  d.dataset.tip = `${label}\nink box x${x} y${y} · ${w}×${h} px`;
+}
+st.addEventListener("pointermove", e => {
+  const t = e.target.closest(".hot"); if (!t || !st.classList.contains("annot")) { tip.classList.remove("on"); return; }
+  tip.textContent = t.dataset.tip; tip.style.whiteSpace = "pre-line";
+  const x = Math.min(innerWidth - 350, e.clientX + 14); tip.style.left = x + "px"; tip.style.top = (e.clientY + 16) + "px"; tip.classList.add("on");
+});
+st.addEventListener("pointerleave", () => tip.classList.remove("on"));
+const q = new URLSearchParams(location.search);
+const fit = () => { const s = q.has("calib") ? 1 : wrap.clientWidth / 2409; st.style.transform = `scale(${s})`; wrap.style.height = 232 * s + "px"; };
+new ResizeObserver(fit).observe(wrap); fit();
+if (q.has("calib")) { wrap.style.position = "fixed"; wrap.style.left = "0"; wrap.style.top = "0"; wrap.style.width = "2409px"; wrap.style.zIndex = 99; wrap.style.border = "0"; }
+if (q.get("view")) st.dataset.view = q.get("view");
+if (q.has("noicons")) st.querySelectorAll(".ic").forEach(e => e.style.visibility = "hidden");
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { st.dataset.view = b.dataset.view; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+document.getElementById("op").oninput = e => { st.style.setProperty("--ref-op", e.target.value); document.getElementById("opv").value = (+e.target.value).toFixed(2); };
+document.getElementById("annot").onchange = e => st.classList.toggle("annot", e.target.checked);
+
+/* ---------- 02 anatomy ---------- */
+const crop = (x, y, w, h, s, dx, dy) => `<svg x="${dx}" y="${dy}" width="${w * s}" height="${h * s}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none"><image href="../../target/solidworks/reference-ui.png" width="2409" height="1392"/></svg>`;
+const dim = (x1, x2, y, t, above) => `<line class="dl" x1="${x1}" x2="${x2}" y1="${y}" y2="${y}"/><line class="dl" x1="${x1}" x2="${x1}" y1="${y - 4}" y2="${y + 4}"/><line class="dl" x1="${x2}" x2="${x2}" y1="${y - 4}" y2="${y + 4}"/><text class="dimt" x="${(x1 + x2) / 2}" y="${above ? y - 7 : y + 15}" text-anchor="middle">${t}</text>`;
+const vdim = (x, y1, y2, t) => `<line class="dl" x1="${x}" x2="${x}" y1="${y1}" y2="${y2}"/><line class="dl" x1="${x - 4}" x2="${x + 4}" y1="${y1}" y2="${y1}"/><line class="dl" x1="${x - 4}" x2="${x + 4}" y1="${y2}" y2="${y2}"/><text class="dimt" x="${x + 8}" y="${(y1 + y2) / 2 + 4}">${t}</text>`;
+const A = [
+  ["Large button", "Icon (~28 px) centred above a label of up to 2 lines, also centred. Width follows the longer label line.",
+    `<svg viewBox="0 0 360 256">${crop(4, 50, 86, 108, 2, 40, 20)}${dim(40 + 54, 40 + 110, 14, "≈28 icon", true)}${vdim(230, 20, 236, "110 row (2×)")}<text class="dimt" x="40" y="246">label baselines y 102 / 123.5 · 21.5 px line pitch</text></svg>`],
+  ["Stack (3 small buttons)", "Three rows at a 36 px pitch. Each row is an icon plus a left-aligned label about 5 px to the right of it.",
+    `<svg viewBox="0 0 420 250">${crop(164, 50, 190, 108, 2, 20, 20)}${vdim(400, 20 + 2 * 12, 20 + 2 * 48, "36 pitch")}<text class="dimt" x="20" y="246">baselines 73 · 109 · 145</text></svg>`],
+  ["Split button", "A large button whose bottom line is a ~10×4 caret centred under the label: click the body to run it, click the caret for the menu.",
+    `<svg viewBox="0 0 300 268">${crop(436, 50, 60, 108, 2, 60, 20)}${dim(60 + 2 * 25, 60 + 2 * 35, 242, "10×4 caret", false)}</svg>`],
+  ["Group separator", "A ~2 px light rule (≈#e2e0e2) running the full CommandManager height (y 50–157). The first one is darker (≈#d0cdce).",
+    `<svg viewBox="0 0 340 256">${crop(690, 50, 60, 108, 2, 60, 20)}${vdim(250, 20, 236, "y 50–157")}</svg>`],
+  ["Tab strip", "Inactive tabs are #d0d0d0 with a 1 px divider (≈#a7a6a7) and 9–19 px side padding. The active tab takes the bar colour and bold weight, and joins the CommandManager with no rule between.",
+    `<svg viewBox="0 0 420 120">${crop(0, 154, 240, 40, 1.6, 10, 20)}${vdim(400, 20 + 1.6 * 6, 20 + 1.6 * 37, "31")}</svg>`],
+  ["Quick Access + carets", "Dropdown buttons pair a ~28 px icon with an 8×5 caret 10–14 px to its right. Redo shows the disabled tint.",
+    `<svg viewBox="0 0 420 120">${crop(632, 4, 250, 40, 1.6, 10, 20)}${dim(10 + 1.6 * 52, 10 + 1.6 * 96, 104, "New + ▾", false)}</svg>`],
+];
+document.getElementById("anatGrid").innerHTML = A.map(([h, p, svg]) => `<div class="card"><h3>${h}</h3><p>${p}</p>${svg}</div>`).join("");
+
+/* ---------- 03 semantics ---------- */
+const BLUE = [["Extruded Boss/Base", .46], ["Revolved Boss/Base", null], ["Extruded Cut", .13], ["Hole Wizard", .11], ["Move/Copy Bodies", .30], ["Home", .24], ["Options", 0]];
+renderBars({"Extruded Boss": {"blue": 0.46}, "Revolved Boss": {"blue": 0.7}, "Swept Boss": {"blue": 0.76}, "Lofted Boss": {"blue": 0.69}, "Boundary Boss": {"blue": 0}, "Extruded Cut": {"blue": 0.13}, "Hole Wizard": {"blue": 0.11}, "Revolved Cut": {"blue": 0.39}, "Swept Cut": {"blue": 0.3}, "Fillet": {"blue": 0.27}, "Linear Pattern": {"blue": 0.18}, "Rib": {"blue": 0.27}, "Draft": {"blue": 0.71}, "Shell": {"blue": 0.43}, "Wrap": {"blue": 0.38}, "Intersect": {"blue": 0.35}, "Mirror": {"blue": 0.33}, "Ref Geometry": {"blue": 0.65}, "Curves": {"blue": 0.15}, "Move/Copy": {"blue": 0.3}, "Fastening": {"blue": 0.48}, "Split": {"blue": 0.39}, "Home": {"blue": 0.24}, "New": {"blue": 0}, "Open": {"blue": 0.17}, "Save": {"blue": 0.37}, "Options": {"blue": 0}, "Undo": {"blue": 0.65}, "Select": {"blue": 0.17}}); // inlined from evidence/solidworks/icon-palette.json
+function renderBars(per) {
+  const rows = per ? Object.entries(per).map(([k, v]) => [k, v.blue || 0]) : BLUE.filter(b => b[1] != null);
+  rows.sort((a, b) => b[1] - a[1]);
+  const kind = k => /Boss|Lofted Boss|Swept Boss|Boundary Boss/.test(k) ? "#346b83" : /Cut|Hole/.test(k) ? "#8dc1dd" : "#9a9a9a";
+  document.getElementById("bars").innerHTML = rows.map(([k, v]) => `<div class="bar"><span>${k}</span><span class="t"><i style="width:${(v * 100).toFixed(0)}%;background:${kind(k)}"></i></span><span class="v">${(v * 100).toFixed(0)}%</span></div>`).join("") +
+    `<p class="cap" style="margin-top:6px">Dark bar = boss · light bar = cut / hole · gray = other</p>`;
+}
+const CR = [[31, 56, 28, 28, "Extruded Boss"], [387, 56, 25, 28, "Extruded Cut"], [169, 55, 30, 26, "Swept Boss"], [573, 55, 25, 29, "Swept Cut"], [778, 57, 23, 27, "Linear Pattern"], [905, 126, 30, 28, "Mirror"], [448, 55, 32, 28, "Hole Wizard"], [865, 8, 15, 29, "Rebuild"], [1136, 196, 33, 30, "Appearance"], [1356, 57, 24, 26, "Combine (disabled)"]];
+document.getElementById("crops").innerHTML = CR.map(([x, y, w, h, n]) => { const s = 96 / 34; const cx = x + w / 2 - 17, cy = y + h / 2 - 17;
+  return `<figure><div class="crop" style="background-size:${2409 * s}px ${1392 * s}px;background-position:${-cx * s}px ${-cy * s}px"></div><figcaption>${n}</figcaption></figure>`; }).join("");
+
+/* ---------- 04 palette ---------- */
+const CH = [["#f7f7f7", "bar background"], ["#c2c2c2", "rule under title row"], ["#959396", "rule under CommandManager"], ["#e2e0e2", "group separator"], ["#d0d0d0", "inactive tab"], ["#a7a6a7", "tab divider (median)"],
+  ["#000000", "labels / menus"], ["#b5b8b5", "disabled label"], ["#646665", "search placeholder"], ["#fefefe", "search field"], ["#b83b37", "logo red (video-dulled)"], ["#128cec", "avatar blue"],
+  ["#494a47", "icon outline (p5)"], ["#d9d9d9", "icon body light (p50)"], ["#e6e3e6", "graphics area top"]];
+document.getElementById("chips").innerHTML = CH.map(([h, n]) => `<div class="chip"><i style="background:${h}"></i><span>${h}<br>${n}</span></div>`).join("");
+
+/* ---------- 05 type ---------- */
+const TY = [["Menus", "File  Edit  View  Insert", "Segoe UI 400 · ≈16.2 px (DER) · black · baseline y 31 · ~13–15 px gaps"],
+  ["Button labels", "Extruded<br>Boss/Base", "Segoe UI 400 · ≈16.2 px · line 21.5 px (font natural 1.33) · centred · max 2 lines"],
+  ["Stack labels", "Swept Boss/Base", "Segoe UI 400 · ≈16.2 px · left-aligned · ~5 px after icon"],
+  ["Active tab", "<b>Features</b>", "Segoe UI 700 · ink density 0.63 vs 0.44–0.47 for inactive"],
+  ["Disabled", "<span style='color:#b5b8b5'>Combine</span>", "≈#b5b8b5 text; icon washed to light gray"],
+  ["Document title", "Spline Bushing.SLDPRT", "Segoe UI 400 · centred in the free space between Quick Access and Search (x≈1462)"]];
+document.getElementById("typeRows").innerHTML = TY.map(([u, s, d]) => `<tr><td>${u}</td><td class="s" style="font-size:16px;line-height:1.33">${s}</td><td style="font-family:var(--mono);font-size:12px;color:var(--ink-2)">${d}</td></tr>`).join("");
+})();
+</script>
+</body>
+</html>

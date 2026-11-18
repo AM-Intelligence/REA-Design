@@ -52,3 +52,21 @@ Deliverables: `design/paraview/{tokens.json, DESIGN.md, schematic.html, icons/}`
 ### F-104 Open questions
 - [UNK] In the screenshot the 16px title-bar icons look lighter and lower in contrast than a plain 24→16 downscale. The cause is unknown: possibly the Qt scaling filter, the style, or the screenshot's resampling.
 - [UNK] The render-view gradient (`#030329` → `#51566d`) looks like ParaView's default Background2/Background colours. I haven't checked this against the source.
+
+## solidworks: SOLIDWORKS top bar (title row, CommandManager, tabs, heads-up toolbar)
+
+Deliverables: `design/solidworks/{tokens.json, DESIGN.md, schematic.html}`. The software is closed source, so everything is [MEAS] or derived from measurements. The icon art is © Dassault and stays as local crops only.
+
+### F-201 There are four bands with measured geometry
+- [MEAS] Title row 48px, then rule `#c2c2c2`. CommandManager 110px, then rule `#959396`. Tab strip 31px. The heads-up toolbar floats in the graphics area. Group separators sit at x 360/715/1014/1154/1236. Evidence: `evidence/solidworks/layout.js`.
+- [MEAS] There are three button types: large (icon over a 2-line centred label), a 3-row stack (36px pitch, label to the right), and split (a large button plus a caret centred at y≈145).
+
+### F-202 The UI text is Segoe UI at about 16.2px
+- [DER] 12px ascender ink ÷ 0.740em. Rebuilt labels land within ±1px; wide-letter words run up to +4px wide. The active tab is bold (ink density 0.63 against 0.44–0.47).
+
+### F-203 Icon colour semantics are a tendency, not a rule
+- [MEAS] The blue is a single hue (≈199°, saturation 0.43): ramp `#8dc1dd → #314d61`. Boss icons average 52% blue and cut icons 23%, but they overlap (Boundary Boss 0%, Revolved Cut 39%).
+
+### F-204 Caveats
+- [UNK] The Instant3D icon is hidden by a screen-recorder overlay. The UI scale is unknown (≈1.35× if the default 9pt font is in use). Colours are approximate because the frame is video-compressed.
+- Corrected during verification: the heads-up toolbar order (there is no "Dynamic annotation" button), tab padding (9–19px, not constant), the search border and placeholder colours, and the boss/cut "rule", downgraded to a tendency.
