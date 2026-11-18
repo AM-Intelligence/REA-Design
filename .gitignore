@@ -1,0 +1,18 @@
+# The REA tool is its own git repo (fork: Shengfeng233/rea)
+/rea/
+
+# Target binaries and inputs: never commit
+projects/*/target/*
+!projects/*/target/.gitkeep
+
+# REA snapshots: local, owner-only, can be large
+projects/*/snapshots/*
+!projects/*/snapshots/.gitkeep
+
+# Tool/runtime noise
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+.env
