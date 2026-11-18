@@ -1,16 +1,34 @@
 # Findings
 
-Tag every claim as one of these, following REA's evidence model:
+Tags: **[OBS]** seen directly in the target or at runtime, **[DER]** follows
+mechanically from observations, **[INF]** a plausible reading that isn't
+proven, **[UNK]** an open question, **[MEAS]** measured on the reference
+screenshot.
 
-- **[OBS]** observation: seen directly in the target or at runtime
-- **[DER]** derivation: follows mechanically from observations
-- **[INF]** inference: a plausible reading that is not proven
-- **[UNK]** unknown: an open question
+## navier: light "engineering" section of https://navier.ai/
 
-Cite the evidence behind each claim (an `evidence/` file, a snapshot query, address/symbol, or command).
+Deliverables: `design/navier/{tokens.json, DESIGN.md, schematic.html}`.
 
-## F-001 <title>
+### F-001 Colour system is warm grayscale driven by CSS custom properties
+- [OBS] `:root,.theme-light` defines `--bg #f7f7f6`, `--fg #1c1c1a`, `--fg-2 #5e5e5a`, `--fg-3 #6b6b66`, `--line #1c1c1a17`, `--line-2 #1c1c1a29`, `--sim-accent #1f6fd1`. Evidence: `evidence/navier/tokens.source.css`.
+- [MEAS] The screenshot's background, ink, muted text and divider (`#d4d4d2`) match these values exactly.
 
-- [OBS] …  — evidence: `evidence/…`
-- [INF] …
-- [UNK] …
+### F-002 Typography is Inter only, with weight 500 headings and negative tracking
+- [OBS] `--font-display` and `--font-body` are both `"Inter", system-ui`. Inter 300–600 is loaded by an `@import` from Google Fonts at stylesheet offset 0. Berkeley Mono is the mono font.
+- [OBS] `.ed-h2`: `clamp(28px,2.6vw,42px)`, 500, lh 1.1, −0.028em. `.ed-body`: `clamp(16px,1.1vw,19px)`, lh 1.6.
+- [MEAS] The screenshot viewport is ≈1917 CSS px at 1×, cropped ~3px on the left. The calibrated rebuild matches line widths, divider rows and the button box. Evidence: `evidence/navier/calibration-compare.png`.
+
+### F-003 The background animation is a WebGPU particle flow field
+- [OBS] Component `qm` in `Layout-CDvnn3Nk.js` (exported as `i`) draws it. HomePage passes `color=[.06,.04,.02,.19]`. There are 28k particles (8k on mobile), speed 9e-4, a sum-of-sines field, and mouse repulsion with r = 0.07. It is drawn with `line-list` and cleared every frame. Evidence: `evidence/navier/flow-field.component.min.js`.
+- [OBS] A CSS mask fades the layer to 15% behind the copy (`gutter+56rem` → `gutter+68rem`).
+- [MEAS] The darker tones on the right side are exactly the stroke stacked 1×, 2× and 3× (`#cccbc9`, `#a8a7a4`, `#8b8986`). [INF] So the texture is stipple whose density follows the flow; nothing draws lines.
+- [OBS] There is no fallback. Without WebGPU, or with reduced motion, the section is plain paper.
+
+### F-004 The WebGL2 port reproduces the texture
+- [DER] The CPU-advected WebGL2 port in `schematic.html` produces the same three stacking tones as the reference.
+- [MEAS] Right-side particle coverage: reference 1.09%, rebuild 0.74% (headless, after an 8s warm-up). [UNK] The gap is probably the field's phase and how long it has run (streamlines tighten over time), but this hasn't been confirmed. To confirm, compare against a frame captured from the live page in your own Chrome.
+
+### F-005 REA has no style inspection
+- [OBS] REA's browser provider captures DOM, resources, scripts and screenshots, but no CSS: no computed styles, stylesheet text or fonts (`rea/docs/guides/web/browser-observation.md`).
+- [OBS] navier.ai returns 403 to the `HeadlessChrome` user agent. Plain curl gets 200. Evidence: `evidence/navier/rea-inspect-web-page.403-headless.json`.
+- [INF] A read-only `inspect-web-styles` capability would cover this kind of project. It would use the CDP `CSS` domain (computed style per selected node, stylesheet text, platform fonts) and run against the user's own browser. This is a candidate custom feature for the fork.

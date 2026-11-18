@@ -4,11 +4,11 @@
 |---|---|
 | Target | Multiple front-end UIs (live websites + screenshots); one sub-folder per target |
 | Platform / format | Web pages (HTML/CSS) and raster screenshots |
-| Source of target | <where it came from; how to re-acquire it> |
-| SHA-256 | <digest of each file in target/> |
-| Authorization | <why this analysis is permitted: own software, license terms, CTF, research scope> |
+| Source of target | navier: public pages and assets from https://navier.ai/ (curl, 2026-11-18), plus a reference screenshot from the user |
+| SHA-256 | per target in `evidence/<target>/MANIFEST.sha256` |
+| Authorization | Design study of publicly served pages, for reference. No access controls bypassed. Outputs are for internal reference, not for cloning a brand. |
 | Started | 2026-11-18 |
-| Status | scoping |
+| Status | navier: delivered, awaiting review |
 
 ## Goal
 
@@ -35,4 +35,8 @@ Within `target/`, `snapshots/` and `evidence/`, each target has its own `<target
 
 ## Summary
 
-<Filled in as findings stabilise. Keep it short and point to notes/findings.md.>
+| Target | Section | Deliverables | Status |
+|---|---|---|---|
+| navier | light “engineering” section of navier.ai | `design/navier/` | awaiting review |
+
+See `notes/findings.md`.
